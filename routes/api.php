@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\AdminCatalogController;\nuse App\Http\Controllers\Api\AdminAttributeController;
+use App\Http\Controllers\Api\AdminCatalogController;
+use App\Http\Controllers\Api\AdminAttributeController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogTaxonomyController;
 use App\Http\Controllers\Api\ProductController;
@@ -26,7 +27,10 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::patch('/products/{id}', [ProductController::class, 'update']);
     Route::delete('/products/{id}', [ProductController::class, 'destroy']);
 
-    Route::prefix('admin')->group(function () {\n        Route::get('/attributes', [AdminAttributeController::class, 'index']);\n        Route::post('/attributes', [AdminAttributeController::class, 'store']);\n        Route::put('/attributes/{id}', [AdminAttributeController::class, 'update']);
+    Route::prefix('admin')->group(function () {
+        Route::get('/attributes', [AdminAttributeController::class, 'index']);
+        Route::post('/attributes', [AdminAttributeController::class, 'store']);
+        Route::put('/attributes/{id}', [AdminAttributeController::class, 'update']);
         Route::post('/products', [AdminCatalogController::class, 'store']);
         Route::put('/products/{id}', [AdminCatalogController::class, 'update']);
         Route::post('/variants/{variantId}/inventory-adjustments', [AdminCatalogController::class, 'adjustInventory']);
