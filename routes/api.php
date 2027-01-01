@@ -1,33 +1,52 @@
 <?php
 
+use App\Http\Controllers\Api\AdminCatalogController;
+use App\Http\Controllers\Api\AdminAttributeController;
+use App\Http\Controllers\Api\AdminProductImageController;
+use App\Http\Controllers\Api\AdminTaxonomyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CatalogTaxonomyController;
+use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ProductController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
 Route::get('/products', [ProductController::class, 'index']);
-
 Route::get('/products/{id}', [ProductController::class, 'show']);
-
+Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
+Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 
 Route::post('/register', [AuthController::class, 'register']);
-
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth:sanctum');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::post('/login', [AuthController::class, 'login']);
 
-
 Route::middleware(['auth:sanctum', 'admin'])->group(function () {
-
     Route::post('/products', [ProductController::class, 'store']);
-
     Route::put('/products/{id}', [ProductController::class, 'update']);
-
     Route::patch('/products/{id}', [ProductController::class, 'update']);
-
     Route::delete('/products/{id}', [ProductController::class, 'destroy']);
+
+    Route::prefix('admin')->group(function () {
+        Route::get('/categories', [AdminTaxonomyController::class, 'categories']);
+        Route::post('/categories', [AdminTaxonomyController::class, 'storeCategory']);
+        Route::put('/categories/{id}', [AdminTaxonomyController::class, 'updateCategory']);
+        Route::delete('/categories/{id}', [AdminTaxonomyController::class, 'destroyCategory']);
+        Route::get('/brands', [AdminTaxonomyController::class, 'brands']);
+        Route::post('/brands', [AdminTaxonomyController::class, 'storeBrand']);
+        Route::put('/brands/{id}', [AdminTaxonomyController::class, 'updateBrand']);
+        Route::delete('/brands/{id}', [AdminTaxonomyController::class, 'destroyBrand']);
+        Route::post('/products/{productId}/images', [AdminProductImageController::class, 'store']);
+        Route::put('/products/{productId}/images/order', [AdminProductImageController::class, 'reorder']);
+        Route::patch('/products/{productId}/images/{imageId}', [AdminProductImageController::class, 'update']);
+        Route::delete('/products/{productId}/images/{imageId}', [AdminProductImageController::class, 'destroy']);
+        Route::get('/attributes', [AdminAttributeController::class, 'index']);
+        Route::post('/attributes', [AdminAttributeController::class, 'store']);
+        Route::put('/attributes/{id}', [AdminAttributeController::class, 'update']);
+        Route::post('/products', [AdminCatalogController::class, 'store']);
+        Route::put('/products/{id}', [AdminCatalogController::class, 'update']);
+        Route::post('/variants/{variantId}/inventory-adjustments', [AdminCatalogController::class, 'adjustInventory']);
+    });
 });
