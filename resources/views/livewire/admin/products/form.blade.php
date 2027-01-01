@@ -104,6 +104,10 @@
             </aside>
         </div>
 
+        @if($productId)
+            <livewire:admin.products.images :product-id="$productId" />
+        @endif
+
         <div class="form-actions">
             <a class="secondary-btn" href="{{ route('admin.products.index') }}">انصراف</a>
             <button class="primary-btn" type="submit" wire:loading.attr="disabled" wire:target="save"><span wire:loading.remove wire:target="save">ذخیره محصول</span><span wire:loading wire:target="save">در حال ذخیره...</span></button>
