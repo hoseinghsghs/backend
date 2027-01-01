@@ -19,4 +19,35 @@ class StorefrontCheckoutTest extends TestCase {
   $this->assertDatabaseHas('inventory',['product_variant_id'=>$variant->id,'reserved_quantity'=>2]);
   $this->assertSame([],session('store_cart',[]));
  }
+
+    public function test_checkout_retry_reuses_idempotency_key_for_same_cart(): void
+    {
+        [$user, $address, $variant] = $this->setupCustomerCart();
+        session()->put('store_cart', [(string) $variant->id => 2]);
+
+        Livewire::actingAs($user)->test(Checkout::class);
+        $firstKey = session('checkout_idempotency.key');
+
+        Livewire::actingAs($user)->test(Checkout::class);
+        $secondKey = session('checkout_idempotency.key');
+
+        $this->assertNotEmpty($firstKey);
+        $this->assertSame($firstKey, $secondKey);
+    }
+
+    public function test_checkout_cart_change_generates_a_new_idempotency_key(): void
+    {
+        [$user, $address, $variant] = $this->setupCustomerCart();
+        session()->put('store_cart', [(string) $variant->id => 1]);
+
+        Livewire::actingAs($user)->test(Checkout::class);
+        $firstKey = session('checkout_idempotency.key');
+
+        session()->put('store_cart', [(string) $variant->id => 3]);
+        Livewire::actingAs($user)->test(Checkout::class);
+        $secondKey = session('checkout_idempotency.key');
+
+        $this->assertNotSame($firstKey, $secondKey);
+    }
+
 }
