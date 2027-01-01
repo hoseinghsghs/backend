@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\CustomerAddress;
+use App\Models\Inventory;
+use App\Models\InventoryMovement;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -99,6 +101,57 @@ class CustomerAccountController extends Controller
         $order = $request->user()->orders()->with('items')->findOrFail($id);
 
         return response()->json(['data' => $order]);
+    }
+
+
+    public function cancelOrder(Request $request, int $id)
+    {
+        DB::transaction(function () use ($request, $id) {
+            $order = $request->user()->orders()->lockForUpdate()->findOrFail($id);
+
+            if ($order->status !== Order::STATUS_PENDING_PAYMENT
+                || $order->payment_status !== Order::PAYMENT_UNPAID) {
+                abort(422, 'این سفارش در وضعیت فعلی قابل لغو نیست.');
+            }
+
+            $reservations = InventoryMovement::query()
+                ->where('reference_type', Order::class)
+                ->where('reference_id', $order->id)
+                ->where('type', 'reservation')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($reservations as $reservation) {
+                $inventory = Inventory::query()
+                    ->where('warehouse_id', $reservation->warehouse_id)
+                    ->where('product_variant_id', $reservation->product_variant_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($inventory->reserved_quantity < $reservation->quantity) {
+                    throw new \RuntimeException('رزرو موجودی با مقدار ثبت‌شده هم‌خوانی ندارد.');
+                }
+
+                $inventory->decrement('reserved_quantity', $reservation->quantity);
+
+                InventoryMovement::create([
+                    'warehouse_id' => $reservation->warehouse_id,
+                    'product_variant_id' => $reservation->product_variant_id,
+                    'type' => 'reservation_release',
+                    'quantity' => $reservation->quantity,
+                    'reference_type' => Order::class,
+                    'reference_id' => $order->id,
+                    'note' => 'آزادسازی رزرو سفارش '.$order->order_number,
+                ]);
+            }
+
+            $order->update([
+                'status' => Order::STATUS_CANCELLED,
+                'cancelled_at' => now(),
+            ]);
+        });
+
+        return response()->json(['message' => 'سفارش لغو شد و موجودی رزروشده آزاد شد.']);
     }
 
     private function validatedAddress(Request $request): array

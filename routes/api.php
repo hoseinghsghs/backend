@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AdminTaxonomyMediaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogTaxonomyController;
 use App\Http\Controllers\Api\CustomerAccountController;
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -29,8 +30,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/addresses/{id}', [CustomerAccountController::class, 'updateAddress']);
     Route::delete('/addresses/{id}', [CustomerAccountController::class, 'destroyAddress']);
     Route::patch('/addresses/{id}/default', [CustomerAccountController::class, 'setDefaultAddress']);
+    Route::post('/checkout', [CheckoutController::class, 'store']);
     Route::get('/orders', [CustomerAccountController::class, 'orders']);
     Route::get('/orders/{id}', [CustomerAccountController::class, 'showOrder']);
+    Route::post('/orders/{id}/cancel', [CustomerAccountController::class, 'cancelOrder']);
 });
 Route::post('/login', [AuthController::class, 'login']);
 
