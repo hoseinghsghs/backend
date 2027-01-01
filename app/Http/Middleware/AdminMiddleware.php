@@ -15,10 +15,22 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() || !$request->user()->isAdmin()) {
-            return response()->json([
-                'message' => 'Forbidden. Admin access required.',
-            ], 403);
+        if (! $request->user()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
+            return redirect()->guest(route('admin.login'));
+        }
+
+        if (! $request->user()->isAdmin()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Forbidden. Admin access required.',
+                ], 403);
+            }
+
+            abort(403, 'دسترسی به پنل مدیریت برای این حساب مجاز نیست.');
         }
 
         return $next($request);

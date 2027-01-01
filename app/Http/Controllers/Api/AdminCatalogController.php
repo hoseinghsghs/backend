@@ -129,9 +129,9 @@ class AdminCatalogController extends Controller
                 ? $inventory->quantity + $data['quantity']
                 : $inventory->quantity - $data['quantity'];
 
-            if ($newQuantity < $inventory->reserved_quantity) {
+            if ($newQuantity < ($inventory->reserved_quantity + $inventory->quarantined_quantity)) {
                 throw ValidationException::withMessages([
-                    'quantity' => 'موجودی جدید نمی‌تواند از موجودی رزروشده کمتر باشد.',
+                    'quantity' => 'موجودی جدید نمی‌تواند از مجموع موجودی رزروشده و قرنطینه کمتر باشد.',
                 ]);
             }
 
@@ -144,6 +144,20 @@ class AdminCatalogController extends Controller
                 'created_by' => $request->user()->id,
                 'note' => $data['note'] ?? null,
             ]);
+
+            $product = $variant->product()->firstOrFail();
+            $product->forceFill([
+                'stock' => Inventory::query()
+                    ->whereIn('product_variant_id', $product->variants()->select('id'))
+                    ->sum('quantity'),
+            ])->save();
+
+            $product = $variant->product()->firstOrFail();
+            $product->forceFill([
+                'stock' => Inventory::query()
+                    ->whereIn('product_variant_id', $product->variants()->select('id'))
+                    ->sum('quantity'),
+            ])->save();
         });
 
         return response()->json(['message' => 'Inventory adjusted successfully.']);

@@ -9,30 +9,18 @@ class Inventory extends Model
 {
     protected $table = 'inventory';
 
-    protected $fillable = [
-        'warehouse_id', 'product_variant_id', 'quantity', 'reserved_quantity',
-    ];
+    protected $fillable = ['warehouse_id', 'product_variant_id', 'quantity', 'reserved_quantity', 'quarantined_quantity'];
 
     protected function casts(): array
     {
-        return [
-            'quantity' => 'integer',
-            'reserved_quantity' => 'integer',
-        ];
+        return ['quantity' => 'integer', 'reserved_quantity' => 'integer', 'quarantined_quantity' => 'integer'];
     }
 
-    public function warehouse(): BelongsTo
-    {
-        return $this->belongsTo(Warehouse::class);
-    }
-
-    public function productVariant(): BelongsTo
-    {
-        return $this->belongsTo(ProductVariant::class);
-    }
+    public function warehouse(): BelongsTo { return $this->belongsTo(Warehouse::class); }
+    public function productVariant(): BelongsTo { return $this->belongsTo(ProductVariant::class); }
 
     public function getAvailableQuantityAttribute(): int
     {
-        return $this->quantity - $this->reserved_quantity;
+        return $this->quantity - $this->reserved_quantity - $this->quarantined_quantity;
     }
 }

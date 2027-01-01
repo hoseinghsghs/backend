@@ -37,6 +37,11 @@ class ProductVariant extends Model
         return $this->hasMany(Inventory::class);
     }
 
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class);
@@ -56,12 +61,12 @@ class ProductVariant extends Model
     {
         if ($this->relationLoaded('inventories')) {
             return $this->inventories->sum(
-                fn (Inventory $inventory) => $inventory->quantity - $inventory->reserved_quantity
+                fn (Inventory $inventory) => $inventory->available_quantity
             );
         }
 
         return (int) $this->inventories()
-            ->selectRaw('COALESCE(SUM(quantity - reserved_quantity), 0) as available_quantity')
+            ->selectRaw('COALESCE(SUM(quantity - reserved_quantity - quarantined_quantity), 0) as available_quantity')
             ->value('available_quantity');
     }
 }
