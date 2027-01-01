@@ -2,6 +2,7 @@ name: Laravel tests
 
 on:
   pull_request:
+    branches: [master, feature/catalog-eloquent-models, feature/admin-livewire-foundation]
   push:
     branches: [master]
 
@@ -11,15 +12,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, pdo_sqlite, sqlite3, soap
+          extensions: mbstring, pdo_sqlite, sqlite3
           coverage: none
+
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
-      - name: Prepare test environment
-        run: cp .env.example .env
+
       - name: Run test suite
-        run: php artisan test --display-warnings
+        run: php artisan test
