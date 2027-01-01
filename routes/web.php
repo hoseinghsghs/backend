@@ -9,9 +9,17 @@ use App\Livewire\Admin\Returns\Index as ReturnsIndex;
 use App\Livewire\Admin\Returns\Show as ReturnShow;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductsIndex;
+use App\Livewire\Storefront\Cart\Index as CartIndex;
+use App\Livewire\Storefront\Home;
+use App\Livewire\Storefront\Products\Index as StoreProductsIndex;
+use App\Livewire\Storefront\Products\Show as StoreProductShow;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () { return view('welcome'); });
+Route::get('/', Home::class)->name('store.home');
+Route::get('/products', StoreProductsIndex::class)->name('store.products');
+Route::get('/products/{slug}', StoreProductShow::class)->name('store.product.show');
+Route::get('/cart', CartIndex::class)->name('store.cart');
+
 Route::get('/admin/login', Login::class)->name('admin.login');
 Route::middleware('admin')->group(function () {
     Route::get('/admin', Dashboard::class)->name('admin.dashboard');
