@@ -22,7 +22,8 @@ class CheckoutService {
    }
    $order=Order::create(['user_id'=>$lockedUser->id,'order_number'=>'ORD-'.Str::upper((string)Str::ulid()),'status'=>Order::STATUS_PENDING_PAYMENT,'payment_status'=>Order::PAYMENT_UNPAID,
     'subtotal'=>$subtotal,'discount_total'=>0,'shipping_fee'=>0,'total'=>$subtotal,'currency'=>'IRT','recipient_name'=>$address->recipient_name,'recipient_phone'=>$address->phone,
-    'province'=>$address->province,'city'=>$address->city,'address_line'=>$address->address_line,'postal_code'=>$address->postal_code,'customer_note'=>$data['customer_note']??null,'idempotency_key'=>$key,'placed_at'=>now()]);
+    'province'=>$address->province,'city'=>$address->city,'address_line'=>$address->address_line,'postal_code'=>$address->postal_code,'customer_note'=>$data['customer_note']??null,'idempotency_key'=>$key,'placed_at'=>now(),
+    'reservation_expires_at'=>now()->addMinutes(config('checkout.reservation_minutes',15))]);
    foreach($prepared as $row){$v=$row['variant'];$order->items()->create(['product_id'=>$v->product_id,'product_variant_id'=>$v->id,'product_name'=>$v->product->name,'variant_name'=>$v->name,'sku'=>$v->sku,'unit_price'=>$v->price,'quantity'=>$row['quantity'],'line_total'=>$row['line_total']]);
     $remaining=$row['quantity'];foreach($row['inventories'] as $inventory){if($remaining===0)break;$availableHere=$inventory->quantity-$inventory->reserved_quantity-$inventory->quarantined_quantity;$reserve=min($availableHere,$remaining);if($reserve<=0)continue;
      $inventory->increment('reserved_quantity',$reserve);InventoryMovement::create(['warehouse_id'=>$inventory->warehouse_id,'product_variant_id'=>$v->id,'type'=>'reservation','quantity'=>$reserve,'reference_type'=>Order::class,'reference_id'=>$order->id,'note'=>'رزرو موجودی برای سفارش '.$order->order_number]);$remaining-=$reserve;
