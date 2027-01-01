@@ -11,7 +11,7 @@ class PersianFormatTest extends TestCase
     public function test_it_formats_numbers_with_persian_digits_and_separator(): void
     {
         $this->assertSame('۱٬۲۳۴٬۵۶۷', PersianFormat::number(1234567));
-        $this->assertSame('۲۵۰۰۰ تومان', PersianFormat::toman(25000));
+        $this->assertSame('۲۵٬۰۰۰ تومان', PersianFormat::toman(25000));
     }
 
     public function test_it_converts_iran_local_dates_to_jalali(): void

@@ -57,8 +57,8 @@ class StorefrontCheckoutTest extends TestCase {
         session()->put('store_cart', [(string) $variant->id => 2]);
 
         Livewire::actingAs($user)->test(Checkout::class)
-            ->assertSee('25,000 تومان')
-            ->assertSee('1,025,000 تومان');
+            ->assertSee('۲۵٬۰۰۰ تومان')
+            ->assertSee('۱٬۰۲۵٬۰۰۰ تومان');
     }
 
 }
