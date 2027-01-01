@@ -3,7 +3,7 @@ name: Laravel tests
 on:
   pull_request:
   push:
-    branches: [master, feature/mellat-payment-foundation, feature/order-admin-reconciliation, feature/order-returns-foundation, feature/customer-storefront-foundation]
+    branches: [master, feature/mellat-payment-foundation, feature/order-admin-reconciliation, feature/order-returns-foundation, feature/customer-storefront-foundation, feature/storefront-customer-account]
 
 jobs:
   tests:
