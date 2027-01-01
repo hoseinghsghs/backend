@@ -28,11 +28,11 @@ class AdminProductImageApiTest extends TestCase
         return $user;
     }
 
-    private function productWithVariant(): array
+    private function productWithVariant(string $suffix = 'main'): array
     {
         $product = Product::create([
             'name' => 'گوشی تصویر آزمایشی',
-            'slug' => 'image-test-phone',
+            'slug' => $suffix === 'main' ? 'image-test-phone' : "image-test-phone-{$suffix}",
             'price' => 100000,
             'stock' => 0,
             'is_active' => true,
@@ -40,7 +40,7 @@ class AdminProductImageApiTest extends TestCase
         $variant = ProductVariant::create([
             'product_id' => $product->id,
             'name' => 'مشکی',
-            'sku' => 'IMAGE-BLACK',
+            'sku' => $suffix === 'main' ? 'IMAGE-BLACK' : 'IMAGE-BLACK-'.$suffix,
             'price' => 100000,
             'is_active' => true,
         ]);
@@ -161,7 +161,7 @@ class AdminProductImageApiTest extends TestCase
     {
         Storage::fake('public');
         [$product] = $this->productWithVariant();
-        [, $foreignVariant] = $this->productWithVariant();
+        [, $foreignVariant] = $this->productWithVariant('foreign');
         $admin = $this->admin();
 
         $this->actingAs($admin, 'sanctum')->post(
