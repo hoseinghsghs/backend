@@ -63,12 +63,24 @@ class AdminCatalogController extends Controller
                     $variant->update(collect($variantData)->except(['id', 'initial_stock', 'attributes'])->all());
                 } else {
                     $variant = $this->createVariant($product, $variantData);
+                    $warehouse = $this->defaultWarehouse();
+                    $initialStock = $variantData['initial_stock'] ?? 0;
                     Inventory::create([
-                        'warehouse_id' => $this->defaultWarehouse()->id,
+                        'warehouse_id' => $warehouse->id,
                         'product_variant_id' => $variant->id,
-                        'quantity' => 0,
+                        'quantity' => $initialStock,
                         'reserved_quantity' => 0,
                     ]);
+
+                    if ($initialStock > 0) {
+                        InventoryMovement::create([
+                            'warehouse_id' => $warehouse->id,
+                            'product_variant_id' => $variant->id,
+                            'type' => 'initial',
+                            'quantity' => $initialStock,
+                            'note' => 'موجودی اولیه هنگام افزودن تنوع',
+                        ]);
+                    }
                 }
 
                 if (array_key_exists('attributes', $variantData)) {
