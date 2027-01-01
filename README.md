@@ -1,58 +1,85 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# فروشگاه اینترنتی — Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+بک‌اند فروشگاه با **Laravel 13، Livewire 4 و MySQL**. این مخزن شامل API اپلیکیشن Flutter، وب‌سایت فروشگاهی و پنل مدیریت است.
 
-## About Laravel
+## قابلیت‌ها
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- کاتالوگ محصول با دسته‌بندی، برند، ویژگی و تنوع محصول
+- قیمت، SKU، تصویر و موجودی در سطح تنوع محصول
+- انبار با رزرو موجودی، گردش انبار و قرنطینه کالای مرجوعی
+- ورود مشتری با OTP پیامکی و توکن Sanctum
+- نشانی‌های مشتری، سبد خرید وب، ثبت سفارش و تاریخچه سفارش
+- پرداخت بانک ملت با ثبت تلاش‌ها، تأیید و تسویه و امکان reconciliation
+- درخواست مرجوعی و ثبت دستی بازپرداخت
+- پنل مدیریت فارسی و RTL برای محصولات، دسته‌بندی‌ها، برندها، ویژگی‌ها، انبار، سفارش‌ها و مرجوعی‌ها
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## فناوری‌ها
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3+
+- Laravel 13
+- Livewire 4
+- MySQL 8+
+- Laravel Sanctum
+- SOAP برای اتصال درگاه بانک ملت
+- Laravel Scheduler برای انقضای رزرو و بررسی مجدد پرداخت‌ها
 
-## Learning Laravel
+## راه‌اندازی محلی
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+پیش‌نیازها و تنظیمات محیطی را در [راهنمای راه‌اندازی و استقرار](docs/local-setup-and-deployment.md) ببینید.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+# تنظیم اتصال دیتابیس در .env
+php artisan migrate --seed
+php artisan storage:link
+npm install
+npm run build
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+در محیط local، seeder سه محصول نمونه ایجاد می‌کند که هرکدام یک تنوع، SKU و موجودی دارند. حساب مدیر فقط وقتی ساخته می‌شود که `ADMIN_EMAIL` و `ADMIN_PASSWORD` را خودتان در محیط تنظیم کنید؛ رمز پیش‌فرضی در مخزن وجود ندارد.
 
-## Contributing
+## مسیرهای مهم
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| بخش | مسیر |
+| --- | --- |
+| صفحه اصلی فروشگاه | `/` |
+| محصولات | `/products` |
+| سبد خرید | `/cart` |
+| ورود مشتری | `/login` |
+| سفارش‌های مشتری | `/account/orders` |
+| نشانی‌های مشتری | `/account/addresses` |
+| پنل مدیریت | `/admin` |
+| محصولات مدیریت | `/admin/products` |
+| دسته‌بندی و برند | `/admin/catalog/taxonomy` |
+| ویژگی‌ها و مقادیر | `/admin/catalog/attributes` |
+| انبار | `/admin/inventory` |
+| سفارش‌ها | `/admin/orders` |
+| مرجوعی‌ها | `/admin/returns` |
 
-## Code of Conduct
+## اصول مهم کسب‌وکار
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- همه محصولات از ساختار تنوع استفاده می‌کنند؛ محصول تک‌مدلی نیز یک تنوع دارد.
+- مبلغ‌ها در دیتابیس و محاسبات داخلی به‌صورت عدد صحیح تومان نگهداری می‌شوند.
+- مبلغ و موجودی ارسالی از کلاینت قابل اعتماد نیست؛ سرور آن‌ها را دوباره محاسبه می‌کند.
+- موجودی قابل فروش برابر است با موجودی فیزیکی منهای رزرو و قرنطینه.
+- کالای مرجوعی پس از دریافت به موجودی فیزیکی و قرنطینه اضافه می‌شود؛ پس از کنترل کیفیت مدیر می‌تواند آن را آزاد کند.
+- مشتری فقط به سفارش‌ها، نشانی‌ها و مرجوعی‌های متعلق به خودش دسترسی دارد.
+- سفارش پرداخت‌نشده برای مدت مشخص موجودی را رزرو می‌کند. سفارش‌های دارای تلاش پرداخت فعال تا تعیین تکلیف بانک خودکار منقضی نمی‌شوند.
+- پرداخت فقط پس از اعتبارسنجی callback و موفقیت عملیات تأیید و تسویه بانک، پرداخت‌شده محسوب می‌شود.
 
-## Security Vulnerabilities
+جزئیات معماری در [docs/architecture.md](docs/architecture.md) و قرارداد checkout در [docs/checkout-api.md](docs/checkout-api.md) است.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## تست
 
-## License
+```bash
+php artisan test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+GitHub Actions کل تست‌های feature را اجرا می‌کند. تست‌ها از سرویس‌های fake استفاده می‌کنند؛ موفقیت CI به معنی آزمایش تراکنش واقعی بانک یا ارسال پیامک واقعی نیست.
+
+## امنیت
+
+فایل واقعی `.env`، کلیدهای فراز اس‌ام‌اس، اطلاعات پذیرنده بانک ملت و کلیدهای سرور را commit نکنید. پیش از انتشار، چک‌لیست production در راهنمای استقرار را کامل کنید.
