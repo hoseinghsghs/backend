@@ -60,6 +60,8 @@ class ProductCatalogApiTest extends TestCase
         $product = Product::create([
             'name' => 'محصول غیرفعال',
             'slug' => 'inactive-product',
+            'price' => 1000,
+            'stock' => 0,
             'is_active' => false,
         ]);
 
@@ -72,6 +74,8 @@ class ProductCatalogApiTest extends TestCase
             $product = Product::create([
                 'name' => $name,
                 'slug' => $slug,
+                'price' => $price,
+                'stock' => 2,
                 'is_active' => true,
             ]);
 

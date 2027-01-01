@@ -177,11 +177,11 @@ class AdminCatalogController extends Controller
         foreach (($data['variants'] ?? []) as $index => $variantData) {
             $variantId = $variantData['id'] ?? null;
             $rules["variants.$index.sku"] = [
-                'required', 'string', 'max:100',
+                'required', 'string', 'max:100', 'distinct',
                 Rule::unique('product_variants', 'sku')->ignore($variantId),
             ];
             $rules["variants.$index.barcode"] = [
-                'nullable', 'string', 'max:100',
+                'nullable', 'string', 'max:100', 'distinct',
                 Rule::unique('product_variants', 'barcode')->ignore($variantId),
             ];
         }
