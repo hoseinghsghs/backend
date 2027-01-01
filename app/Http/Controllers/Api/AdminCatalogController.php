@@ -152,6 +152,21 @@ class AdminCatalogController extends Controller
     private function validatedProductData(Request $request, ?int $productId = null): array
     {
         $data = $request->all();
+
+        $variantSkus = collect($data['variants'] ?? [])->pluck('sku')->filter();
+        if ($variantSkus->count() !== $variantSkus->unique()->count()) {
+            throw ValidationException::withMessages([
+                'variants' => 'کد SKU هر تنوع باید یکتا باشد.',
+            ]);
+        }
+
+        $variantBarcodes = collect($data['variants'] ?? [])->pluck('barcode')->filter();
+        if ($variantBarcodes->count() !== $variantBarcodes->unique()->count()) {
+            throw ValidationException::withMessages([
+                'variants' => 'بارکد هر تنوع باید یکتا باشد.',
+            ]);
+        }
+
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($productId)],
