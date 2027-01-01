@@ -7,6 +7,7 @@ use App\Models\CustomerAddress;
 use App\Models\Inventory;
 use App\Models\InventoryMovement;
 use App\Models\Order;
+use App\Models\PaymentAttempt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -109,8 +110,17 @@ class CustomerAccountController extends Controller
         DB::transaction(function () use ($request, $id) {
             $order = $request->user()->orders()->lockForUpdate()->findOrFail($id);
 
+            $paymentInProgress = $order->paymentAttempts()
+                ->whereIn('status', [
+                    PaymentAttempt::STATUS_CALLBACK_RECEIVED,
+                    PaymentAttempt::STATUS_VERIFYING,
+                    PaymentAttempt::STATUS_VERIFIED,
+                    PaymentAttempt::STATUS_SETTLING,
+                ])->exists();
+
             if ($order->status !== Order::STATUS_PENDING_PAYMENT
-                || $order->payment_status !== Order::PAYMENT_UNPAID) {
+                || ! in_array($order->payment_status, [Order::PAYMENT_UNPAID, Order::PAYMENT_FAILED], true)
+                || $paymentInProgress) {
                 abort(422, 'این سفارش در وضعیت فعلی قابل لغو نیست.');
             }
 
