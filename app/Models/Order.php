@@ -26,7 +26,7 @@ class Order extends Model
         'discount_total', 'shipping_fee', 'total', 'currency', 'recipient_name',
         'recipient_phone', 'province', 'city', 'address_line', 'postal_code',
         'shipping_method', 'tracking_code', 'customer_note', 'idempotency_key',
-        'placed_at', 'paid_at', 'cancelled_at', 'delivered_at',
+        'placed_at', 'reservation_expires_at', 'paid_at', 'cancelled_at', 'delivered_at',
     ];
 
     protected function casts(): array
@@ -34,8 +34,9 @@ class Order extends Model
         return [
             'subtotal' => 'integer', 'discount_total' => 'integer',
             'shipping_fee' => 'integer', 'total' => 'integer',
-            'placed_at' => 'datetime', 'paid_at' => 'datetime',
-            'cancelled_at' => 'datetime', 'delivered_at' => 'datetime',
+            'placed_at' => 'datetime', 'reservation_expires_at' => 'datetime',
+            'paid_at' => 'datetime', 'cancelled_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 

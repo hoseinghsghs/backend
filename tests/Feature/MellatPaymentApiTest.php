@@ -142,4 +142,17 @@ class MellatPaymentApiTest extends TestCase {
         $this->assertSame(Order::STATUS_PENDING_PAYMENT,$order->fresh()->status);
     }
 
+
+    public function test_new_payment_attempt_is_rejected_after_stock_reservation_expires(): void {
+        $user = User::factory()->create();
+        $order = $this->orderFor($user);
+        $order->update(['reservation_expires_at' => now()->subMinute()]);
+
+        $this->startPayment($user, $order, 'expired-payment-key')
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('payment_attempts', 0);
+        $this->assertCount(0, $this->gateway->requests);
+    }
+
 }

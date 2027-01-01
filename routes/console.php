@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('payments:reconcile --limit=100 --stale-minutes=5')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('orders:expire-reservations --limit=100')
+    ->everyMinute()
+    ->withoutOverlapping();

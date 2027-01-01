@@ -14,14 +14,22 @@ JSON body:
 
 The client must not send prices. The API reads the current price from each active product variant and calculates line totals and order totals on the server.
 
-Checkout runs in a database transaction. It locks the selected variants and inventory rows, checks available stock (quantity minus reserved_quantity), creates order and item snapshots, increments reserved quantities, and records reservation inventory movements. Physical quantity is not reduced at checkout.
+Checkout runs in a database transaction. It locks the selected variants and inventory rows, checks sellable stock (physical quantity minus reserved and quarantined quantities), creates order and item snapshots, increments reserved quantities, and records reservation inventory movements. Physical quantity is not reduced at checkout.
+
+Each order receives a configurable reservation deadline. Set CHECKOUT_RESERVATION_MINUTES in the private environment file; the default is 15 minutes. The scheduled orders:expire-reservations command cancels expired unpaid orders and releases their remaining reservations exactly once. Orders with a payment attempt that may still complete at the bank (requesting, redirect_ready, callback_received, verifying, verified or settling) are deliberately excluded: releasing their stock before the gateway outcome is known could oversell an order that is actually paid. These attempts require a gateway callback or payment reconciliation before stock can be released.
+
+Starting a new payment attempt after the reservation deadline is rejected. Customers may still cancel an unpaid order before expiry; cancellation releases its remaining reservations and is blocked while a bank payment attempt is active.
 
 Shipping fee is currently zero until a server-side shipping tariff is configured. Currency is IRT; monetary values are integer Toman amounts.
 
-## Cancel an unpaid order
+## Inventory lifecycle
 
-POST /api/orders/{id}/cancel requires the order to belong to the authenticated customer and remain pending payment with unpaid status. The API releases the order's reserved quantities, records reservation_release movements and marks the order cancelled. Paid or payment-in-progress orders cannot use this endpoint.
+Checkout reserves inventory but does not reduce physical quantity. A successful payment keeps the reservation in place so the paid order remains protected from overselling. When the order is marked shipped, the order workflow consumes the reserved quantity from physical inventory and records sale movements. Quarantined stock is never sellable.
 
-## Follow-up lifecycle work
+## Scheduled tasks
 
-Payment initiation and gateway verification are separate from order creation. A production payment flow must add reservation expiry, gateway callback verification, idempotent payment state transitions and reconciliation before going live.
+The Laravel scheduler runs:
+- payments:reconcile every minute for pending Mellat verification/settlement.
+- orders:expire-reservations every minute for eligible expired unpaid orders.
+
+Production must run Laravel's scheduler (for example, one schedule:run invocation per minute). No real payment or SMS credentials are included in the repository.

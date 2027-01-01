@@ -17,6 +17,9 @@ class MellatPaymentService {
                 if ($existing->status === PaymentAttempt::STATUS_REDIRECT_READY) return $existing;
                 abort(409, 'این کلید درخواست قبلاً استفاده شده است؛ برای تلاش جدید کلید تازه‌ای ارسال کنید.');
             }
+            if ($order->reservation_expires_at && $order->reservation_expires_at->isPast()) {
+                abort(409, 'مهلت نگهداری موجودی این سفارش تمام شده است؛ سفارش تازه‌ای ثبت کنید.');
+            }
             if ($order->status !== Order::STATUS_PENDING_PAYMENT ||
                 !in_array($order->payment_status, [Order::PAYMENT_UNPAID, Order::PAYMENT_FAILED], true)) {
                 abort(409, 'این سفارش در وضعیت فعلی قابل پرداخت نیست.');
