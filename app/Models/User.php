@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,29 +18,13 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
     }
 
-    public function addresses(): HasMany
-    {
-        return $this->hasMany(CustomerAddress::class);
-    }
+    public function addresses(): HasMany { return $this->hasMany(CustomerAddress::class); }
+    public function orders(): HasMany { return $this->hasMany(Order::class); }
+    public function orderReturns(): HasMany { return $this->hasMany(OrderReturn::class); }
 
-    public function orders(): HasMany
-    {
-        return $this->hasMany(Order::class);
-    }
-
-    public function isAdmin(): bool
-    {
-        return $this->role === 'admin';
-    }
-
-    public function isCustomer(): bool
-    {
-        return $this->role === 'customer';
-    }
+    public function isAdmin(): bool { return $this->role === 'admin'; }
+    public function isCustomer(): bool { return $this->role === 'customer'; }
 }

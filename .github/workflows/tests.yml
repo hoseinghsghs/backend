@@ -3,7 +3,7 @@ name: Laravel tests
 on:
   pull_request:
   push:
-    branches: [master, feature/mellat-payment-foundation, feature/order-admin-reconciliation]
+    branches: [master, feature/mellat-payment-foundation, feature/order-admin-reconciliation, feature/order-returns-foundation]
 
 jobs:
   tests:
@@ -11,19 +11,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: mbstring, pdo_sqlite, sqlite3, soap
           coverage: none
-
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
-
       - name: Prepare test environment
         run: cp .env.example .env
-
       - name: Run test suite
         run: php artisan test --display-warnings
