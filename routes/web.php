@@ -51,8 +51,17 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/admin/login', Login::class)->name('admin.login');
 Route::middleware('admin')->group(function () {
+    Route::post('/admin/logout', function () {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
+        return redirect()->route('admin.login');
+    })->name('admin.logout');
     Route::get('/admin', Dashboard::class)->name('admin.dashboard');
     Route::get('/admin/products', ProductsIndex::class)->name('admin.products.index');
+    Route::get('/admin/catalog/taxonomy', AdminTaxonomy::class)->name('admin.taxonomy.index');
+    Route::get('/admin/catalog/attributes', AdminAttributes::class)->name('admin.attributes.index');
     Route::get('/admin/products/create', ProductForm::class)->name('admin.products.create');
     Route::get('/admin/products/{product}/edit', ProductForm::class)->name('admin.products.edit');
     Route::get('/admin/inventory', InventoryIndex::class)->name('admin.inventory.index');
