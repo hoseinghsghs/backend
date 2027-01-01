@@ -1,0 +1,103 @@
+### ثبت محصول جدید
+POST http://127.0.0.1:8000/api/products
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "ماوس لاجیتک",
+    "slug": "logitech-mouse",
+    "description": "ماوس بی‌سیم با کیفیت",
+    "price": 1500000,
+    "stock": 15,
+    "is_active": true
+}
+
+
+### ویرایش قیمت محصول شماره 5
+PATCH http://127.0.0.1:8000/api/products/5
+Content-Type: application/json
+Accept: application/json
+
+{
+    "price": 1800000
+}
+
+### حذف محصول شماره 5
+DELETE http://127.0.0.1:8000/api/products/5
+Accept: application/json
+
+
+
+### ثبت نام با ایمیل
+POST http://127.0.0.1:8000/api/register
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "حسین",
+    "email": "test@example.com",
+    "password": "12345678",
+    "password_confirmation": "12345678"
+}
+
+### ثبت نام با ایمیل جدید
+POST http://127.0.0.1:8000/api/register
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "حسین",
+    "email": "test2@exmple.com",
+    "password": "12345678",
+    "password_confirmation": "12345678"
+}
+
+### دریافت اطلاعات کاربر احراز هویت شده
+GET http://127.0.0.1:8000/api/user
+Accept: application/json
+Authorization: Bearer 1|AGGqZxtO3ajzn6DhRTEVtK6F3gJX6Gr4zQNXasj421b6a2c6
+### خروج از حساب
+POST http://127.0.0.1:8000/api/logout
+Accept: application/json
+Authorization: Bearer 1|AGGqZxtO3ajzn6DhRTEVtK6F3gJX6Gr4zQNXasj421b6a2c6
+### خروج از حساب
+
+### ورود با ایمیل
+POST http://127.0.0.1:8000/api/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "login": "test2@exmple.com",
+    "password": "12345678"
+}
+
+### ورود با رمز اشتباه
+POST http://127.0.0.1:8000/api/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "login": "test2@exmple.com",
+    "password": "wrongpassword"
+}
+
+### ورود با رمز اشتباه
+
+GET http://127.0.0.1:8000/api/products?page=2
+Accept: application/json
+Content-Type: application/json
+
+POST http://127.0.0.1:8000/api/products
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "Test Product",
+    "slug": "test-product",
+    "price": 100000,
+    "stock": 10,
+    "is_active": true
+}
+
+# dgfhfghf
