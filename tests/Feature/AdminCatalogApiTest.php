@@ -143,4 +143,89 @@ class AdminCatalogApiTest extends TestCase
             'note' => 'ورود کالا',
         ]);
     }
+    public function test_admin_adding_variant_during_update_records_initial_stock_and_actor(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $product = Product::create([
+            'name' => 'محصول قابل ویرایش',
+            'slug' => 'editable-product',
+            'price' => 100000,
+            'stock' => 2,
+            'is_active' => true,
+        ]);
+        $existing = ProductVariant::create([
+            'product_id' => $product->id,
+            'name' => 'مدل اول',
+            'sku' => 'EDIT-ONE',
+            'price' => 100000,
+            'is_active' => true,
+        ]);
+        $warehouse = Warehouse::query()->where('code', 'MAIN')->firstOrFail();
+        Inventory::create([
+            'warehouse_id' => $warehouse->id,
+            'product_variant_id' => $existing->id,
+            'quantity' => 2,
+            'reserved_quantity' => 0,
+        ]);
+
+        $this->actingAs($admin, 'sanctum')->putJson("/api/admin/products/{$product->id}", [
+            'name' => 'محصول قابل ویرایش',
+            'slug' => 'editable-product',
+            'is_active' => true,
+            'variants' => [
+                [
+                    'id' => $existing->id,
+                    'name' => 'مدل اول',
+                    'sku' => 'EDIT-ONE',
+                    'price' => 100000,
+                    'is_active' => true,
+                ],
+                [
+                    'name' => 'مدل دوم',
+                    'sku' => 'EDIT-TWO',
+                    'price' => 110000,
+                    'is_active' => true,
+                    'initial_stock' => 6,
+                ],
+            ],
+        ])->assertOk();
+
+        $newVariant = ProductVariant::query()->where('sku', 'EDIT-TWO')->firstOrFail();
+        $this->assertDatabaseHas('inventory', [
+            'product_variant_id' => $newVariant->id,
+            'quantity' => 6,
+        ]);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_variant_id' => $newVariant->id,
+            'type' => 'initial',
+            'quantity' => 6,
+            'created_by' => $admin->id,
+        ]);
+    }
+
+    public function test_admin_cannot_create_two_variants_with_the_same_sku(): void
+    {
+        $admin = $this->userWithRole('admin');
+
+        $this->actingAs($admin, 'sanctum')->postJson('/api/admin/products', [
+            'name' => 'محصول با SKU تکراری',
+            'slug' => 'duplicate-sku-product',
+            'is_active' => true,
+            'variants' => [
+                [
+                    'name' => 'مدل اول',
+                    'sku' => 'DUPLICATE-SKU',
+                    'price' => 100000,
+                    'is_active' => true,
+                ],
+                [
+                    'name' => 'مدل دوم',
+                    'sku' => 'DUPLICATE-SKU',
+                    'price' => 110000,
+                    'is_active' => true,
+                ],
+            ],
+        ])->assertUnprocessable();
+    }
+
 }
