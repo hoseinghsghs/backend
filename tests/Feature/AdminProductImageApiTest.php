@@ -85,16 +85,30 @@ class AdminProductImageApiTest extends TestCase
             ['image' => UploadedFile::fake()->image('first.jpg'), 'is_primary' => true]
         )->assertCreated();
 
+        $secondProductImage = $this->actingAs($admin, 'sanctum')->post(
+            "/api/admin/products/{$product->id}/images",
+            ['image' => UploadedFile::fake()->image('second-product.jpg'), 'is_primary' => true]
+        )->assertCreated();
+
         $this->actingAs($admin, 'sanctum')->post(
             "/api/admin/products/{$product->id}/images",
             [
-                'image' => UploadedFile::fake()->image('second.jpg'),
+                'image' => UploadedFile::fake()->image('variant.jpg'),
                 'variant_id' => $variant->id,
                 'is_primary' => true,
             ]
         )->assertCreated();
 
-        $this->assertDatabaseCount('product_images', 2);
+        $this->assertDatabaseCount('product_images', 3);
+        $this->assertDatabaseHas('product_images', [
+            'product_id' => $product->id,
+            'product_variant_id' => null,
+            'is_primary' => false,
+        ]);
+        $this->assertDatabaseHas('product_images', [
+            'id' => $secondProductImage->json('data.id'),
+            'is_primary' => true,
+        ]);
         $this->assertDatabaseHas('product_images', [
             'product_id' => $product->id,
             'product_variant_id' => null,

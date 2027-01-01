@@ -36,7 +36,15 @@ class AdminProductImageController extends Controller
 
         try {
             $image = DB::transaction(function () use ($data, $product, $variantId, $path) {
-                $isPrimary = (bool) ($data['is_primary'] ?? false);
+                Product::query()->lockForUpdate()->findOrFail($product->id);
+                $hasPrimary = ProductImage::query()
+                    ->where('product_id', $product->id)
+                    ->when(
+                        $variantId === null,
+                        fn ($query) => $query->whereNull('product_variant_id'),
+                        fn ($query) => $query->where('product_variant_id', $variantId)
+                    )->where('is_primary', true)->exists();
+                $isPrimary = (bool) ($data['is_primary'] ?? false) || ! $hasPrimary;
                 if ($isPrimary) {
                     $this->clearPrimaryImage($product->id, $variantId);
                 }
@@ -72,6 +80,7 @@ class AdminProductImageController extends Controller
         ]);
 
         DB::transaction(function () use ($image, $data, $product) {
+            Product::query()->lockForUpdate()->findOrFail($product->id);
             if (($data['is_primary'] ?? false) === true) {
                 $this->clearPrimaryImage($product->id, $image->product_variant_id);
             }
@@ -123,6 +132,7 @@ class AdminProductImageController extends Controller
 
         $path = $image->path;
         DB::transaction(function () use ($image, $product) {
+            Product::query()->lockForUpdate()->findOrFail($product->id);
             $wasPrimary = $image->is_primary;
             $variantId = $image->product_variant_id;
             $image->delete();
