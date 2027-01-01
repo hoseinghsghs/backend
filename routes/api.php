@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AdminTaxonomyController;
 use App\Http\Controllers\Api\AdminTaxonomyMediaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogTaxonomyController;
+use App\Http\Controllers\Api\CustomerAccountController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,7 +22,16 @@ Route::get('/categories', [CatalogTaxonomyController::class, 'categories']);
 Route::get('/brands', [CatalogTaxonomyController::class, 'brands']);
 
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/addresses', [CustomerAccountController::class, 'addresses']);
+    Route::post('/addresses', [CustomerAccountController::class, 'storeAddress']);
+    Route::put('/addresses/{id}', [CustomerAccountController::class, 'updateAddress']);
+    Route::delete('/addresses/{id}', [CustomerAccountController::class, 'destroyAddress']);
+    Route::patch('/addresses/{id}/default', [CustomerAccountController::class, 'setDefaultAddress']);
+    Route::get('/orders', [CustomerAccountController::class, 'orders']);
+    Route::get('/orders/{id}', [CustomerAccountController::class, 'showOrder']);
+});
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware(['auth:sanctum', 'admin'])->group(function () {
