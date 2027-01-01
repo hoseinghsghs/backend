@@ -2,7 +2,7 @@ name: Laravel tests
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, feature/catalog-eloquent-models]
   push:
     branches: [master]
 
