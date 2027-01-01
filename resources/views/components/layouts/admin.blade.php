@@ -14,10 +14,11 @@
     <div class="brand"><div class="brand-icon">ن</div><span class="brand-name">مدیریت فروشگاه</span></div>
     <div class="nav-label">منوی اصلی</div><a class="nav-link" href="{{ route('admin.dashboard') }}"><span class="ico">⌂</span><span>داشبورد</span></a>
     <div class="nav-label">مدیریت فروشگاه</div><a class="nav-link" href="{{ route('admin.products.index') }}"><span class="ico">▦</span><span>محصولات و تنوع‌ها</span></a>
-    <div class="nav-link" aria-disabled="true"><span class="ico">▤</span><span>دسته‌بندی‌ها و برندها</span></div>
+    <a class="nav-link" href="{{ route('admin.taxonomy.index') }}"><span class="ico">▤</span><span>دسته‌بندی‌ها و برندها</span></a>
+    <a class="nav-link" href="{{ route('admin.attributes.index') }}"><span class="ico">◇</span><span>ویژگی‌ها و مقادیر</span></a>
     <a class="nav-link" href="{{ route('admin.inventory.index') }}"><span class="ico">◫</span><span>موجودی و انبار</span></a>
     <a class="nav-link" href="{{ route('admin.orders.index') }}"><span class="ico">▣</span><span>سفارش‌ها</span></a>
     <a class="nav-link" href="{{ route('admin.returns.index') }}"><span class="ico">↩</span><span>مرجوعی و بازپرداخت</span></a>
     <div class="side-bottom"><div class="nav-link"><span class="ico">⚙</span><span>نسخه اول پنل مدیریت</span></div></div>
-</aside><main class="main"><header class="topbar"><div><div class="top-title">پنل مدیریت فروشگاه</div><div class="top-sub">مدیریت یکپارچه فروشگاه آنلاین</div></div><div class="profile"><div class="avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</div><span>{{ auth()->user()->name }}</span><button class="logout" type="button" wire:click="logout">خروج از حساب</button></div></header><div class="content">{{ $slot }}</div></main></div>@livewireScripts</body>
+</aside><main class="main"><header class="topbar"><div><div class="top-title">پنل مدیریت فروشگاه</div><div class="top-sub">مدیریت یکپارچه فروشگاه آنلاین</div></div><div class="profile"><div class="avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</div><span>{{ auth()->user()->name }}</span><form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="logout" type="submit">خروج از حساب</button></form></div></header><div class="content">{{ $slot }}</div></main></div>@livewireScripts</body>
 </html>
