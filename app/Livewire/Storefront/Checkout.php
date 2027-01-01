@@ -92,11 +92,19 @@ class Checkout extends Component
             $items[] = ['variant_id' => (int) $id, 'quantity' => (int) $quantity];
         }
 
-        $checkoutKey = session('checkout_idempotency.key');
-        if (! is_string($checkoutKey) || $checkoutKey === '') {
+        // کلید سفارش به نشانی و سبد وابسته است تا تغییر نشانی سفارش قبلی را تکرار نکند.
+        $fingerprint = hash('sha256', json_encode([
+            'address_id' => $address->id,
+            'items' => $items,
+        ]));
+        $checkoutState = session('checkout_idempotency');
+        $checkoutKey = is_array($checkoutState) ? ($checkoutState['key'] ?? null) : null;
+
+        if (! is_string($checkoutKey) || $checkoutKey === ''
+            || ($checkoutState['fingerprint'] ?? null) !== $fingerprint) {
             $checkoutKey = (string) Str::uuid();
             session()->put('checkout_idempotency', [
-                'fingerprint' => hash('sha256', json_encode($cart)),
+                'fingerprint' => $fingerprint,
                 'key' => $checkoutKey,
             ]);
         }
@@ -144,9 +152,13 @@ class Checkout extends Component
             $items[] = ['variant' => $variant, 'quantity' => $quantity, 'line_total' => $lineTotal];
         }
 
+        $shippingFee = (int) config('checkout.shipping_fee', 0);
+
         return view('livewire.storefront.checkout', [
             'items' => $items,
-            'total' => $total,
+            'subtotal' => $total,
+            'shippingFee' => $shippingFee,
+            'total' => $total + $shippingFee,
             'addresses' => Auth::user()->addresses()->latest('id')->get(),
         ]);
     }
