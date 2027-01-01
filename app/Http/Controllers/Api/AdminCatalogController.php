@@ -19,7 +19,11 @@ class AdminCatalogController extends Controller
     {
         $data = $this->validatedProductData($request);
         $product = DB::transaction(function () use ($data, $request) {
-            $product = Product::create(collect($data)->except('variants')->all());
+            $productData = collect($data)->except('variants')->all();
+            // Keep legacy NOT NULL columns populated while old endpoints are phased out.
+            $productData['price'] = collect($data['variants'])->min('price');
+            $productData['stock'] = collect($data['variants'])->sum(fn ($variant) => $variant['initial_stock'] ?? 0);
+            $product = Product::create($productData);
             $warehouse = $this->defaultWarehouse();
 
             foreach ($data['variants'] as $variantData) {
@@ -53,7 +57,7 @@ class AdminCatalogController extends Controller
     public function update(Request $request, int $id)
     {
         $data = $this->validatedProductData($request, $id);
-        DB::transaction(function () use ($data, $id) {
+        DB::transaction(function () use ($data, $id, $request) {
             $product = Product::query()->lockForUpdate()->findOrFail($id);
             $product->update(collect($data)->except('variants')->all());
 
@@ -78,6 +82,7 @@ class AdminCatalogController extends Controller
                             'product_variant_id' => $variant->id,
                             'type' => 'initial',
                             'quantity' => $initialStock,
+                            'created_by' => $request->user()->id,
                             'note' => 'موجودی اولیه هنگام افزودن تنوع',
                         ]);
                     }
@@ -87,6 +92,14 @@ class AdminCatalogController extends Controller
                     $this->syncVariantAttributes($variant, $variantData['attributes']);
                 }
             }
+
+            // Keep legacy values in sync for any older integration still using them.
+            $product->forceFill([
+                'price' => $product->variants()->min('price'),
+                'stock' => Inventory::query()
+                    ->whereIn('product_variant_id', $product->variants()->select('id'))
+                    ->sum('quantity'),
+            ])->save();
         });
 
         return response()->json(['message' => 'Product updated successfully.']);
