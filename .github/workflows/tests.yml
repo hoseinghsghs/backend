@@ -2,7 +2,7 @@ name: Laravel tests
 
 on:
   pull_request:
-    branches: [master, feature/catalog-eloquent-models, feature/admin-livewire-foundation, feature/admin-livewire-products]
+    branches: [master, feature/catalog-eloquent-models, feature/admin-livewire-foundation, feature/admin-livewire-products, feature/admin-media-inventory, feature/customer-addresses-api]
   push:
     branches: [master]
 
@@ -23,5 +23,8 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
 
+      - name: Prepare test environment
+        run: cp .env.example .env
+
       - name: Run test suite
-        run: php artisan test
+        run: php artisan test --display-warnings

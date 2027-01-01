@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\Auth\Login;
 use App\Livewire\Admin\Dashboard;
+use App\Livewire\Admin\Inventory\Index as InventoryIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductsIndex;
 use Illuminate\Support\Facades\Route;
@@ -17,4 +18,5 @@ Route::middleware('admin')->group(function () {
     Route::get('/admin/products', ProductsIndex::class)->name('admin.products.index');
     Route::get('/admin/products/create', ProductForm::class)->name('admin.products.create');
     Route::get('/admin/products/{product}/edit', ProductForm::class)->name('admin.products.edit');
+    Route::get('/admin/inventory', InventoryIndex::class)->name('admin.inventory.index');
 });
