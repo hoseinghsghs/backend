@@ -226,4 +226,20 @@ class CheckoutApiTest extends TestCase
         ]);
     }
 
+
+    public function test_available_quantity_excludes_reserved_and_quarantined_stock(): void
+    {
+        $variant = $this->purchasableVariant(10);
+        $inventory = Inventory::query()
+            ->where('product_variant_id', $variant->id)
+            ->firstOrFail();
+
+        $inventory->update([
+            'reserved_quantity' => 2,
+            'quarantined_quantity' => 3,
+        ]);
+
+        $this->assertSame(5, $inventory->fresh()->available_quantity);
+    }
+
 }

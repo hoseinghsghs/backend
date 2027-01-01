@@ -21,6 +21,6 @@ class Inventory extends Model
 
     public function getAvailableQuantityAttribute(): int
     {
-        return $this->quantity - $this->reserved_quantity;
+        return $this->quantity - $this->reserved_quantity - $this->quarantined_quantity;
     }
 }
