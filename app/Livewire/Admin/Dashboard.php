@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -34,6 +35,8 @@ class Dashboard extends Component
                 'variants' => ProductVariant::query()->count(),
                 'categories' => Category::query()->count(),
                 'brands' => Brand::query()->count(),
+                'orders' => Order::query()->count(),
+                'pending_orders' => Order::query()->where('status', Order::STATUS_PENDING_PAYMENT)->count(),
             ],
             'recentProducts' => Product::query()
                 ->with('category')

@@ -23,6 +23,7 @@
             <a class="nav-link" href="{{ route('admin.products.index') }}"><span class="ico">▦</span><span>محصولات و تنوع‌ها</span></a>
             <div class="nav-link" aria-disabled="true"><span class="ico">▤</span><span>دسته‌بندی‌ها و برندها</span></div>
             <a class="nav-link" href="{{ route('admin.inventory.index') }}"><span class="ico">◫</span><span>موجودی و انبار</span></a>
+            <a class="nav-link" href="{{ route('admin.orders.index') }}"><span class="ico">▣</span><span>سفارش‌ها</span></a>
             <div class="side-bottom"><div class="nav-link"><span class="ico">⚙</span><span>نسخه اول پنل مدیریت</span></div></div>
         </aside>
         <main class="main">
