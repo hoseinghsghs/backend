@@ -17,8 +17,8 @@
             <aside style="border:1px solid #edf0f4;border-radius:17px;padding:20px;position:sticky;top:105px">
                 <h3 style="font-size:14px;margin:0 0 18px">خلاصه سفارش</h3><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b"><span>جمع محصولات</span><strong>{{ number_format($total) }} تومان</strong></div><div style="height:1px;background:#edf0f4;margin:17px 0"></div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800"><span>مبلغ کل</span><strong>{{ number_format($total) }} تومان</strong></div>
                 <div style="margin-top:17px;font-size:10px;line-height:2;color:#94a3b8">هزینه ارسال و تخفیف در مرحله تسویه‌حساب محاسبه می‌شوند.</div>
-                <div style="margin-top:18px"><a class="store-button dark" style="width:100%" href="{{ route('store.products') }}">ادامه خرید</a></div>
-                <div style="margin-top:12px;font-size:10px;color:#94a3b8;text-align:center">اتصال این سبد به ورود مشتری و ثبت سفارش در مرحله بعد تکمیل می‌شود.</div>
+                <div style="margin-top:18px"><a class="store-button dark" style="width:100%" href="{{ route('store.checkout') }}">ادامه به تسویه‌حساب</a></div>
+                <div style="margin-top:12px;font-size:10px;color:#94a3b8;text-align:center">برای ثبت سفارش، ورود با شماره موبایل الزامی است.</div>
             </aside>
         </div>
     @else

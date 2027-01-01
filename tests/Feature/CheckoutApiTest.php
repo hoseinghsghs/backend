@@ -203,4 +203,27 @@ class CheckoutApiTest extends TestCase
         ]);
     }
 
+
+    public function test_checkout_does_not_sell_quarantined_stock(): void
+    {
+        $user = $this->customer();
+        $address = $this->addressFor($user);
+        $variant = $this->purchasableVariant(5);
+        $variant->inventories()->update(['quarantined_quantity' => 4]);
+
+        $this->actingAs($user, 'sanctum')->withHeader('Idempotency-Key', 'checkout-quarantine-test')
+            ->postJson('/api/checkout', [
+                'address_id' => $address->id,
+                'items' => [['variant_id' => $variant->id, 'quantity' => 2]],
+            ])->assertUnprocessable();
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseHas('inventory', [
+            'product_variant_id' => $variant->id,
+            'quantity' => 5,
+            'reserved_quantity' => 0,
+            'quarantined_quantity' => 4,
+        ]);
+    }
+
 }

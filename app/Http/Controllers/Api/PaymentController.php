@@ -36,10 +36,19 @@ class PaymentController extends Controller {
         try { $result=$payments->handleCallback($data); }
         catch (GatewayUnavailableException $exception) {
             report($exception);
+            if (! $request->expectsJson()) {
+                $attempt = PaymentAttempt::query()->where('merchant_order_id', (int) $data['SaleOrderId'])->first();
+                if ($attempt) return redirect()->route('store.checkout.complete', $attempt->order_id)
+                    ->with('payment_error', 'نتیجه پرداخت هنوز قطعی نشده است؛ لطفاً وضعیت سفارش را دوباره بررسی کنید.');
+            }
             return response()->json([
                 'status'=>'verification_pending',
                 'message'=>'نتیجه پرداخت هنوز قطعی نشده است. وضعیت سفارش را از فروشگاه پیگیری کنید.',
             ],503);
+        }
+        if (! $request->expectsJson()) {
+            $attempt = PaymentAttempt::query()->where('merchant_order_id', (int) $data['SaleOrderId'])->first();
+            if ($attempt) return redirect()->route('store.checkout.complete', $attempt->order_id)->with('payment_result', $result);
         }
         return response()->json([
             'status'=>$result,
