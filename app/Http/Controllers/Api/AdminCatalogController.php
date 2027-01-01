@@ -144,6 +144,13 @@ class AdminCatalogController extends Controller
                 'created_by' => $request->user()->id,
                 'note' => $data['note'] ?? null,
             ]);
+
+            $product = $variant->product()->firstOrFail();
+            $product->forceFill([
+                'stock' => Inventory::query()
+                    ->whereIn('product_variant_id', $product->variants()->select('id'))
+                    ->sum('quantity'),
+            ])->save();
         });
 
         return response()->json(['message' => 'Inventory adjusted successfully.']);

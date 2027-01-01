@@ -97,6 +97,24 @@ class CheckoutApiTest extends TestCase
         ]);
     }
 
+    public function test_checkout_applies_shipping_fee_from_server_configuration(): void
+    {
+        config()->set('checkout.shipping_fee', 25000);
+        $user = $this->customer();
+        $address = $this->addressFor($user);
+        $variant = $this->purchasableVariant(5);
+
+        $this->actingAs($user, 'sanctum')->withHeader('Idempotency-Key', 'checkout-shipping-test')
+            ->postJson('/api/checkout', [
+                'address_id' => $address->id,
+                'items' => [['variant_id' => $variant->id, 'quantity' => 1]],
+                'shipping_fee' => 1,
+            ])->assertCreated()
+            ->assertJsonPath('data.subtotal', 1250000)
+            ->assertJsonPath('data.shipping_fee', 25000)
+            ->assertJsonPath('data.total', 1275000);
+    }
+
     public function test_checkout_rejects_insufficient_stock_without_creating_order(): void
     {
         $user = $this->customer();

@@ -104,7 +104,18 @@ class OrderReturnService
                         'quantity' => 0, 'reserved_quantity' => 0, 'quarantined_quantity' => 0,
                     ]);
                 }
+                // کالای برگشتی فیزیکی وارد انبار می‌شود، اما تا کنترل کیفیت قابل فروش نیست.
+                $inventory->increment('quantity', $returnItem->quantity);
                 $inventory->increment('quarantined_quantity', $returnItem->quantity);
+
+                $product = $returnItem->orderItem->product()->first();
+                if ($product) {
+                    $product->forceFill([
+                        'stock' => (int) Inventory::query()
+                            ->whereIn('product_variant_id', $product->variants()->select('id'))
+                            ->sum('quantity'),
+                    ])->save();
+                }
                 InventoryMovement::create([
                     'warehouse_id' => $warehouse->id, 'product_variant_id' => $variantId,
                     'type' => 'return_in', 'quantity' => $returnItem->quantity,

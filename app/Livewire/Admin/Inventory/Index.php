@@ -44,6 +44,20 @@ class Index extends Component
         $this->resetValidation();
     }
 
+    public function openQuarantineRelease(int $inventoryId): void
+    {
+        $inventory = Inventory::query()->findOrFail($inventoryId);
+        if ($inventory->quarantined_quantity < 1) {
+            return;
+        }
+
+        $this->selectedInventoryId = $inventoryId;
+        $this->direction = 'release_quarantine';
+        $this->quantity = '';
+        $this->note = '';
+        $this->resetValidation();
+    }
+
     public function closeAdjustment(): void
     {
         $this->selectedInventoryId = null;
@@ -54,29 +68,44 @@ class Index extends Component
     {
         $this->validate([
             'selectedInventoryId' => ['required', 'integer', 'exists:inventory,id'],
-            'direction' => ['required', 'in:increase,decrease'],
+            'direction' => ['required', 'in:increase,decrease,release_quarantine'],
             'quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
 
         DB::transaction(function () {
             $inventory = Inventory::query()->lockForUpdate()->findOrFail($this->selectedInventoryId);
-            $newQuantity = $this->direction === 'increase'
-                ? $inventory->quantity + (int) $this->quantity
-                : $inventory->quantity - (int) $this->quantity;
+            $quantity = (int) $this->quantity;
 
-            if ($newQuantity < $inventory->reserved_quantity) {
-                throw ValidationException::withMessages([
-                    'quantity' => 'موجودی جدید نمی‌تواند از موجودی رزروشده کمتر باشد.',
-                ]);
+            if ($this->direction === 'release_quarantine') {
+                if ($quantity > $inventory->quarantined_quantity) {
+                    throw ValidationException::withMessages([
+                        'quantity' => 'تعداد آزادسازی نمی‌تواند از موجودی قرنطینه بیشتر باشد.',
+                    ]);
+                }
+
+                $inventory->decrement('quarantined_quantity', $quantity);
+                $movementType = 'quarantine_release';
+            } else {
+                $newQuantity = $this->direction === 'increase'
+                    ? $inventory->quantity + $quantity
+                    : $inventory->quantity - $quantity;
+
+                if ($newQuantity < ($inventory->reserved_quantity + $inventory->quarantined_quantity)) {
+                    throw ValidationException::withMessages([
+                        'quantity' => 'موجودی جدید نمی‌تواند از مجموع موجودی رزروشده و قرنطینه کمتر باشد.',
+                    ]);
+                }
+
+                $inventory->update(['quantity' => $newQuantity]);
+                $movementType = $this->direction === 'increase' ? 'adjustment_in' : 'adjustment_out';
             }
 
-            $inventory->update(['quantity' => $newQuantity]);
             InventoryMovement::create([
                 'warehouse_id' => $inventory->warehouse_id,
                 'product_variant_id' => $inventory->product_variant_id,
-                'type' => $this->direction === 'increase' ? 'adjustment_in' : 'adjustment_out',
-                'quantity' => (int) $this->quantity,
+                'type' => $movementType,
+                'quantity' => $quantity,
                 'created_by' => auth()->id(),
                 'note' => $this->note ?: null,
             ]);
@@ -112,6 +141,10 @@ class Index extends Component
             'warehouses' => Warehouse::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'totalUnits' => (int) Inventory::query()->sum('quantity'),
             'reservedUnits' => (int) Inventory::query()->sum('reserved_quantity'),
+            'quarantinedUnits' => (int) Inventory::query()->sum('quarantined_quantity'),
+            'availableUnits' => (int) Inventory::query()
+                ->selectRaw('COALESCE(SUM(quantity - reserved_quantity - quarantined_quantity), 0) as available_units')
+                ->value('available_units'),
             'movements' => InventoryMovement::query()
                 ->with(['productVariant.product:id,name', 'warehouse:id,name', 'creator:id,name'])
                 ->latest('created_at')->limit(20)->get(),

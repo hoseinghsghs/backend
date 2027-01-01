@@ -87,6 +87,7 @@ class AdminMediaInventoryLivewireTest extends TestCase
             'product_variant_id' => $variant->id,
             'quantity' => 10,
             'reserved_quantity' => 3,
+            'quarantined_quantity' => 2,
         ]);
 
         Livewire::actingAs($admin)->test(InventoryIndex::class)
@@ -97,7 +98,21 @@ class AdminMediaInventoryLivewireTest extends TestCase
             ->call('adjust')
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('inventory', ['id' => $inventory->id, 'quantity' => 14, 'reserved_quantity' => 3]);
+        $this->assertDatabaseHas('inventory', ['id' => $inventory->id, 'quantity' => 14, 'reserved_quantity' => 3, 'quarantined_quantity' => 2]);
+
+        Livewire::actingAs($admin)->test(InventoryIndex::class)
+            ->call('openQuarantineRelease', $inventory->id)
+            ->set('quantity', '1')
+            ->call('adjust')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('inventory', ['id' => $inventory->id, 'quantity' => 14, 'quarantined_quantity' => 1]);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_variant_id' => $variant->id,
+            'type' => 'quarantine_release',
+            'quantity' => 1,
+            'created_by' => $admin->id,
+        ]);
         $this->assertDatabaseHas('inventory_movements', [
             'product_variant_id' => $variant->id,
             'type' => 'adjustment_in',

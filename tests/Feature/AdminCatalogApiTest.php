@@ -108,6 +108,7 @@ class AdminCatalogApiTest extends TestCase
             'product_variant_id' => $variant->id,
             'quantity' => 10,
             'reserved_quantity' => 4,
+            'quarantined_quantity' => 3,
         ]);
 
         $this->actingAs($admin, 'sanctum')
@@ -121,6 +122,7 @@ class AdminCatalogApiTest extends TestCase
             'product_variant_id' => $variant->id,
             'quantity' => 10,
             'reserved_quantity' => 4,
+            'quarantined_quantity' => 3,
         ]);
 
         $this->actingAs($admin, 'sanctum')

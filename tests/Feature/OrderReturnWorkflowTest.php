@@ -97,7 +97,9 @@ class OrderReturnWorkflowTest extends TestCase
         ]);
         Livewire::actingAs($admin)->test(ReturnShow::class, ['returnId' => $return->id])
             ->call('markReceived')->assertHasNoErrors();
-        $this->assertDatabaseHas('inventory', ['id' => $inventory->id, 'quantity' => 5, 'quarantined_quantity' => 1]);
+        $this->assertDatabaseHas('inventory', ['id' => $inventory->id, 'quantity' => 6, 'quarantined_quantity' => 1]);
+
+        $this->assertSame(5, $inventory->fresh()->available_quantity);
 
         Livewire::actingAs($admin)->test(ReturnShow::class, ['returnId' => $return->id])
             ->set('refundReference', 'BANK-REF-2027-001')->call('markRefunded')->assertHasNoErrors();

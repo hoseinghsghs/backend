@@ -1,6 +1,6 @@
 <div>
     <style>
-        .inventory-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}.inventory-head h1{font-size:23px;margin:0 0 5px}.inventory-head p{font-size:12px;color:#64748b;margin:0}.inventory-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:17px}.inventory-stat{background:#fff;border:1px solid #e8edf4;border-radius:15px;padding:17px}.inventory-stat span{font-size:11px;color:#64748b}.inventory-stat strong{display:block;font-size:23px;margin-top:7px}.inventory-toolbar{display:flex;gap:10px;margin-bottom:15px}.inventory-control{height:43px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font:inherit;font-size:12px;background:white}.inventory-toolbar input{flex:1;min-width:0}.inventory-table{background:white;border:1px solid #e8edf4;border-radius:16px;overflow:hidden}.inventory-table table{width:100%;border-collapse:collapse;min-width:650px}.inventory-table th,.inventory-table td{text-align:right;padding:14px 17px;border-bottom:1px solid #f1f4f8;font-size:11px}.inventory-table th{color:#94a3b8;background:#fbfcfe}.inventory-table td{color:#475569}.stock-good{color:#059669;font-weight:800}.stock-low{color:#dc2626;font-weight:800}.adjust-panel{background:#fff;border:1px solid #c7d2fe;border-radius:15px;padding:18px;margin:15px 0}.adjust-grid{display:grid;grid-template-columns:1fr 1fr 1.5fr auto;gap:10px;align-items:end}.adjust-grid label{display:block;font-size:10px;color:#64748b;margin-bottom:5px}.adjust-grid input,.adjust-grid select{width:100%;height:40px;border:1px solid #dbe3ee;border-radius:9px;padding:0 9px;font:inherit;font-size:11px}.flash-ok{background:#ecfdf5;color:#047857;border-radius:10px;padding:11px 14px;font-size:11px;margin-bottom:14px}.pagination{padding:14px}.empty-stock{text-align:center;padding:35px;color:#94a3b8;font-size:12px}@media(max-width:700px){.inventory-stats{grid-template-columns:1fr 1fr}.adjust-grid{grid-template-columns:1fr 1fr}.inventory-head{align-items:flex-start;flex-direction:column}.inventory-toolbar{flex-direction:column}.inventory-toolbar .inventory-control{width:100%}}
+        .inventory-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}.inventory-head h1{font-size:23px;margin:0 0 5px}.inventory-head p{font-size:12px;color:#64748b;margin:0}.inventory-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}.inventory-stat{background:#fff;border:1px solid #e8edf4;border-radius:15px;padding:17px}.inventory-stat span{font-size:11px;color:#64748b}.inventory-stat strong{display:block;font-size:23px;margin-top:7px}.inventory-toolbar{display:flex;gap:10px;margin-bottom:15px}.inventory-control{height:43px;border:1px solid #e2e8f0;border-radius:10px;padding:0 12px;font:inherit;font-size:12px;background:white}.inventory-toolbar input{flex:1;min-width:0}.inventory-table{background:white;border:1px solid #e8edf4;border-radius:16px;overflow:hidden}.inventory-table table{width:100%;border-collapse:collapse;min-width:650px}.inventory-table th,.inventory-table td{text-align:right;padding:14px 17px;border-bottom:1px solid #f1f4f8;font-size:11px}.inventory-table th{color:#94a3b8;background:#fbfcfe}.inventory-table td{color:#475569}.stock-good{color:#059669;font-weight:800}.stock-low{color:#dc2626;font-weight:800}.adjust-panel{background:#fff;border:1px solid #c7d2fe;border-radius:15px;padding:18px;margin:15px 0}.adjust-grid{display:grid;grid-template-columns:1fr 1fr 1.5fr auto;gap:10px;align-items:end}.adjust-grid label{display:block;font-size:10px;color:#64748b;margin-bottom:5px}.adjust-grid input,.adjust-grid select{width:100%;height:40px;border:1px solid #dbe3ee;border-radius:9px;padding:0 9px;font:inherit;font-size:11px}.flash-ok{background:#ecfdf5;color:#047857;border-radius:10px;padding:11px 14px;font-size:11px;margin-bottom:14px}.pagination{padding:14px}.empty-stock{text-align:center;padding:35px;color:#94a3b8;font-size:12px}@media(max-width:700px){.inventory-stats{grid-template-columns:1fr 1fr}.adjust-grid{grid-template-columns:1fr 1fr}.inventory-head{align-items:flex-start;flex-direction:column}.inventory-toolbar{flex-direction:column}.inventory-toolbar .inventory-control{width:100%}}
     </style>
 
     <div class="inventory-head">
@@ -12,7 +12,8 @@
     <div class="inventory-stats">
         <div class="inventory-stat"><span>مجموع واحدهای موجود</span><strong>{{ number_format($totalUnits) }}</strong></div>
         <div class="inventory-stat"><span>واحدهای رزروشده</span><strong>{{ number_format($reservedUnits) }}</strong></div>
-        <div class="inventory-stat"><span>موجودی قابل فروش</span><strong>{{ number_format(max(0, $totalUnits - $reservedUnits)) }}</strong></div>
+        <div class="inventory-stat"><span>واحدهای قرنطینه</span><strong>{{ number_format($quarantinedUnits) }}</strong></div>
+        <div class="inventory-stat"><span>موجودی قابل فروش</span><strong>{{ number_format($availableUnits) }}</strong></div>
     </div>
 
     <div class="inventory-toolbar">
@@ -25,9 +26,9 @@
 
     @if($selectedInventoryId)
         <section class="adjust-panel">
-            <h2 style="font-size:13px;margin:0 0 13px">اصلاح موجودی</h2>
+            <h2 style="font-size:13px;margin:0 0 13px">{{ $direction === 'release_quarantine' ? 'آزادسازی کالای تأییدشده از قرنطینه' : 'اصلاح موجودی' }}</h2>
             <div class="adjust-grid">
-                <div><label>نوع عملیات</label><select wire:model="direction"><option value="increase">افزایش موجودی</option><option value="decrease">کاهش موجودی</option></select></div>
+                <div><label>نوع عملیات</label><select wire:model="direction"><option value="increase">افزایش موجودی</option><option value="decrease">کاهش موجودی</option><option value="release_quarantine">آزادسازی از قرنطینه</option></select></div>
                 <div><label>تعداد واحد</label><input type="number" min="1" wire:model="quantity" placeholder="مثلاً 5">@error('quantity')<div class="form-error">{{ $message }}</div>@enderror</div>
                 <div><label>توضیح عملیات</label><input wire:model="note" placeholder="علت اصلاح موجودی"></div>
                 <div style="display:flex;gap:7px"><button class="primary-btn" type="button" wire:click="adjust" wire:loading.attr="disabled">ثبت اصلاح</button><button class="secondary-btn" type="button" wire:click="closeAdjustment">انصراف</button></div>
@@ -41,7 +42,7 @@
         @else
             <div style="overflow:auto">
                 <table>
-                    <thead><tr><th>محصول و تنوع</th><th>SKU</th><th>انبار</th><th>موجودی کل</th><th>رزرو</th><th>قابل فروش</th><th>عملیات</th></tr></thead>
+                    <thead><tr><th>محصول و تنوع</th><th>SKU</th><th>انبار</th><th>موجودی کل</th><th>رزرو</th><th>قرنطینه</th><th>قابل فروش</th><th>عملیات</th></tr></thead>
                     <tbody>
                         @foreach($inventories as $inventory)
                             <tr wire:key="inventory-{{ $inventory->id }}">
@@ -50,8 +51,10 @@
                                 <td>{{ $inventory->warehouse?->name }}</td>
                                 <td>{{ number_format($inventory->quantity) }}</td>
                                 <td>{{ number_format($inventory->reserved_quantity) }}</td>
+                                <td>{{ number_format($inventory->quarantined_quantity) }}</td>
                                 <td class="{{ $inventory->available_quantity > 0 ? 'stock-good' : 'stock-low' }}">{{ number_format($inventory->available_quantity) }}</td>
-                                <td><button class="secondary-btn" type="button" wire:click="openAdjustment({{ $inventory->id }})">اصلاح موجودی</button></td>
+                                <td style="white-space:nowrap"><button class="secondary-btn" type="button" wire:click="openAdjustment({{ $inventory->id }})">اصلاح موجودی</button>
+                                    @if($inventory->quarantined_quantity > 0)<button class="secondary-btn" type="button" wire:click="openQuarantineRelease({{ $inventory->id }})" style="margin-right:5px">آزادسازی قرنطینه</button>@endif</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -78,7 +81,7 @@
                                 <td>{{ $movement->created_at?->format('Y/m/d H:i') }}</td>
                                 <td>{{ $movement->productVariant?->product?->name }}<div class="subtle">{{ $movement->productVariant?->sku }}</div></td>
                                 <td>{{ $movement->warehouse?->name }}</td>
-                                <td>{{ ['initial' => 'موجودی اولیه', 'adjustment_in' => 'افزایش موجودی', 'adjustment_out' => 'کاهش موجودی'][$movement->type] ?? $movement->type }}</td>
+                                <td>{{ ['initial' => 'موجودی اولیه', 'adjustment_in' => 'افزایش موجودی', 'adjustment_out' => 'کاهش موجودی', 'return_in' => 'ورود مرجوعی', 'quarantine_release' => 'آزادسازی قرنطینه', 'reservation' => 'رزرو', 'reservation_release' => 'آزادسازی رزرو', 'sale' => 'خروج فروش'][$movement->type] ?? $movement->type }}</td>
                                 <td>{{ number_format($movement->quantity) }}</td>
                                 <td>{{ $movement->creator?->name ?? 'سیستم' }}</td>
                                 <td>{{ $movement->note ?: '—' }}</td>
