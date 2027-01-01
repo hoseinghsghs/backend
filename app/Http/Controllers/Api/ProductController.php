@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
+use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -21,6 +22,7 @@ class ProductController extends Controller
             'search' => ['sometimes', 'string', 'max:150'],
             'category_id' => ['sometimes', 'integer', 'min:1'],
             'brand_id' => ['sometimes', 'integer', 'min:1'],
+            'in_stock' => ['sometimes', 'boolean'],
             'sort' => ['sometimes', 'in:latest,price_asc,price_desc,name_asc'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
         ]);
@@ -41,11 +43,41 @@ class ProductController extends Controller
         }
 
         if (! empty($validated['category_id'])) {
-            $query->where('category_id', $validated['category_id']);
+            $category = Category::query()
+                ->where('is_active', true)
+                ->with(['children' => fn ($children) => $children->where('is_active', true)])
+                ->find($validated['category_id']);
+
+            if ($category) {
+                $categoryIds = [
+                    $category->id,
+                    ...$category->children->pluck('id')->all(),
+                ];
+                $query->whereIn('category_id', $categoryIds);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
         if (! empty($validated['brand_id'])) {
             $query->where('brand_id', $validated['brand_id']);
+        }
+
+        if (array_key_exists('in_stock', $validated)) {
+            $availableVariants = fn (Builder $variants) => $variants->whereHas(
+                'inventories',
+                fn (Builder $inventory) => $inventory->whereColumn(
+                    'quantity',
+                    '>',
+                    'reserved_quantity'
+                )
+            );
+
+            if ($validated['in_stock']) {
+                $query->whereHas('activeVariants', $availableVariants);
+            } else {
+                $query->whereDoesntHave('activeVariants', $availableVariants);
+            }
         }
 
         match ($validated['sort'] ?? 'latest') {
