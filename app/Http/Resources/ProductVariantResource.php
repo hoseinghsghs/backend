@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class ProductVariantResource extends JsonResource
 {
@@ -37,6 +38,7 @@ class ProductVariantResource extends JsonResource
                 fn () => $this->images->map(fn ($image) => [
                     'id' => $image->id,
                     'path' => $image->path,
+                    'url' => Storage::disk('public')->url($image->path),
                     'alt_text' => $image->alt_text,
                     'is_primary' => (bool) $image->is_primary,
                     'sort_order' => $image->sort_order,

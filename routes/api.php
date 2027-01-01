@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminCatalogController;
 use App\Http\Controllers\Api\AdminAttributeController;
+use App\Http\Controllers\Api\AdminProductImageController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogTaxonomyController;
 use App\Http\Controllers\Api\ProductController;
@@ -28,6 +29,10 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::delete('/products/{id}', [ProductController::class, 'destroy']);
 
     Route::prefix('admin')->group(function () {
+        Route::post('/products/{productId}/images', [AdminProductImageController::class, 'store']);
+        Route::put('/products/{productId}/images/order', [AdminProductImageController::class, 'reorder']);
+        Route::patch('/products/{productId}/images/{imageId}', [AdminProductImageController::class, 'update']);
+        Route::delete('/products/{productId}/images/{imageId}', [AdminProductImageController::class, 'destroy']);
         Route::get('/attributes', [AdminAttributeController::class, 'index']);
         Route::post('/attributes', [AdminAttributeController::class, 'store']);
         Route::put('/attributes/{id}', [AdminAttributeController::class, 'update']);
