@@ -50,4 +50,15 @@ class StorefrontCheckoutTest extends TestCase {
         $this->assertNotSame($firstKey, $secondKey);
     }
 
+    public function test_checkout_summary_displays_server_configured_shipping_fee(): void
+    {
+        config()->set('checkout.shipping_fee', 25000);
+        [$user, $address, $variant] = $this->setupCustomerCart();
+        session()->put('store_cart', [(string) $variant->id => 2]);
+
+        Livewire::actingAs($user)->test(Checkout::class)
+            ->assertSee('25,000 تومان')
+            ->assertSee('1,025,000 تومان');
+    }
+
 }

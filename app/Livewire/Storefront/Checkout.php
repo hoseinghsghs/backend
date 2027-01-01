@@ -144,9 +144,13 @@ class Checkout extends Component
             $items[] = ['variant' => $variant, 'quantity' => $quantity, 'line_total' => $lineTotal];
         }
 
+        $shippingFee = (int) config('checkout.shipping_fee', 0);
+
         return view('livewire.storefront.checkout', [
             'items' => $items,
-            'total' => $total,
+            'subtotal' => $total,
+            'shippingFee' => $shippingFee,
+            'total' => $total + $shippingFee,
             'addresses' => Auth::user()->addresses()->latest('id')->get(),
         ]);
     }

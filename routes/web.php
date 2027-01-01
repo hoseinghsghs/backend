@@ -12,6 +12,7 @@ use App\Livewire\Admin\Returns\Index as ReturnsIndex;
 use App\Livewire\Admin\Returns\Show as ReturnShow;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductsIndex;
+use App\Livewire\Storefront\Account\Addresses;
 use App\Livewire\Storefront\Account\CreateReturn;
 use App\Livewire\Storefront\Account\OrderDetails;
 use App\Livewire\Storefront\Account\Orders;
@@ -46,6 +47,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order}/pay', [StorefrontPaymentController::class, 'start'])->name('store.payment.start');
 
     Route::get('/account/orders', Orders::class)->name('store.account.orders');
+    Route::get('/account/addresses', Addresses::class)->name('store.account.addresses');
     Route::get('/account/orders/{order}', OrderDetails::class)->name('store.account.orders.show');
     Route::get('/account/orders/{order}/return', CreateReturn::class)->name('store.account.returns.create');
     Route::get('/account/returns', Returns::class)->name('store.account.returns');
