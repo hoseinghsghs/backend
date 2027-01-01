@@ -7,7 +7,7 @@
     </div>
     <div class="return-panel"><div style="overflow:auto"><table class="return-table"><thead><tr><th>درخواست</th><th>شماره سفارش</th><th>مشتری</th><th>مبلغ قابل بازپرداخت</th><th>وضعیت</th><th>بازپرداخت</th><th></th></tr></thead><tbody>
     @forelse($returns as $item)
-        <tr><td>#{{ $item->id }}</td><td>{{ $item->order?->order_number }}</td><td>{{ $item->user?->name }}<div style="color:#94a3b8" dir="ltr">{{ $item->user?->phone }}</div></td><td>{{ number_format($item->refund_amount) }} تومان</td><td>{{ ['requested'=>'در انتظار بررسی','approved'=>'تأییدشده','rejected'=>'ردشده','received'=>'دریافت‌شده'][$item->status] ?? $item->status }}</td><td>{{ ['not_started'=>'شروع نشده','pending'=>'در انتظار بازپرداخت','refunded'=>'بازپرداخت‌شده'][$item->refund_status] ?? $item->refund_status }}</td><td><a class="return-link" href="{{ route('admin.returns.show', $item->id) }}">مشاهده</a></td></tr>
+        <tr><td>#{{ $item->id }}</td><td>{{ $item->order?->order_number }}</td><td>{{ $item->user?->name }}<div style="color:#94a3b8" dir="ltr">{{ $item->user?->phone }}</div></td><td>{{ App\Support\PersianFormat::number($item->refund_amount) }} تومان</td><td>{{ ['requested'=>'در انتظار بررسی','approved'=>'تأییدشده','rejected'=>'ردشده','received'=>'دریافت‌شده'][$item->status] ?? $item->status }}</td><td>{{ ['not_started'=>'شروع نشده','pending'=>'در انتظار بازپرداخت','refunded'=>'بازپرداخت‌شده'][$item->refund_status] ?? $item->refund_status }}</td><td><a class="return-link" href="{{ route('admin.returns.show', $item->id) }}">مشاهده</a></td></tr>
     @empty<tr><td colspan="7" class="return-empty">درخواستی ثبت نشده است.</td></tr>@endforelse
     </tbody></table></div><div style="padding:14px">{{ $returns->links() }}</div></div>
 </div>

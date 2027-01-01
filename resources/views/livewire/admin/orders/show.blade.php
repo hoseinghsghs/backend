@@ -10,10 +10,10 @@
                 <h2>اقلام سفارش</h2>
                 <div style="overflow:auto"><table class="order-items"><thead><tr><th>محصول</th><th>SKU</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead><tbody>
                 @foreach($order->items as $item)
-                    <tr><td><strong>{{ $item->product_name }}</strong><div class="subtle">{{ $item->variant_name ?: 'مدل اصلی' }}</div></td><td dir="ltr">{{ $item->sku }}</td><td>{{ number_format($item->quantity) }}</td><td>{{ number_format($item->unit_price) }}</td><td>{{ number_format($item->line_total) }}</td></tr>
+                    <tr><td><strong>{{ $item->product_name }}</strong><div class="subtle">{{ $item->variant_name ?: 'مدل اصلی' }}</div></td><td dir="ltr">{{ $item->sku }}</td><td>{{ App\Support\PersianFormat::number($item->quantity) }}</td><td>{{ App\Support\PersianFormat::number($item->unit_price) }}</td><td>{{ App\Support\PersianFormat::number($item->line_total) }}</td></tr>
                 @endforeach
                 </tbody></table></div>
-                <table class="detail-table" style="margin-top:12px"><tr><td>جمع کالاها</td><td>{{ number_format($order->subtotal) }} تومان</td></tr><tr><td>تخفیف</td><td>{{ number_format($order->discount_total) }} تومان</td></tr><tr><td>هزینه ارسال</td><td>{{ number_format($order->shipping_fee) }} تومان</td></tr><tr><td>مبلغ نهایی</td><td>{{ number_format($order->total) }} تومان</td></tr></table>
+                <table class="detail-table" style="margin-top:12px"><tr><td>جمع کالاها</td><td>{{ App\Support\PersianFormat::number($order->subtotal) }} تومان</td></tr><tr><td>تخفیف</td><td>{{ App\Support\PersianFormat::number($order->discount_total) }} تومان</td></tr><tr><td>هزینه ارسال</td><td>{{ App\Support\PersianFormat::number($order->shipping_fee) }} تومان</td></tr><tr><td>مبلغ نهایی</td><td>{{ App\Support\PersianFormat::number($order->total) }} تومان</td></tr></table>
             </section>
             <section class="detail-card">
                 <h2>نشانی تحویل (تصویر زمان ثبت سفارش)</h2>
@@ -58,7 +58,7 @@
             <section class="detail-card">
                 <h2>سوابق پرداخت</h2>
                 @forelse($order->paymentAttempts as $attempt)
-                    <div class="payment-row"><div><strong>تلاش #{{ $attempt->id }}</strong><div class="subtle">{{ $attempt->created_at?->format('Y/m/d H:i') }}</div></div><div style="text-align:left"><strong>{{ ['requesting'=>'در حال ایجاد','redirect_ready'=>'ارسال به درگاه','callback_received'=>'دریافت پاسخ','verifying'=>'در حال تأیید','verified'=>'تأییدشده','settling'=>'در حال تسویه','settled'=>'تسویه‌شده','failed'=>'ناموفق'][$attempt->status] ?? $attempt->status }}</strong><div class="subtle">{{ number_format($attempt->amount_toman) }} تومان</div></div></div>
+                    <div class="payment-row"><div><strong>تلاش #{{ $attempt->id }}</strong><div class="subtle">{{ App\Support\PersianFormat::date($attempt->created_at) }}</div></div><div style="text-align:left"><strong>{{ ['requesting'=>'در حال ایجاد','redirect_ready'=>'ارسال به درگاه','callback_received'=>'دریافت پاسخ','verifying'=>'در حال تأیید','verified'=>'تأییدشده','settling'=>'در حال تسویه','settled'=>'تسویه‌شده','failed'=>'ناموفق'][$attempt->status] ?? $attempt->status }}</strong><div class="subtle">{{ App\Support\PersianFormat::number($attempt->amount_toman) }} تومان</div></div></div>
                 @empty
                     <p class="subtle">هنوز تلاشی برای پرداخت ثبت نشده است.</p>
                 @endforelse

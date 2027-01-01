@@ -10,7 +10,7 @@
                 <article style="border:1px solid #edf0f4;border-radius:16px;padding:17px 19px">
                     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="font-size:13px">درخواست مرجوعی سفارش {{ $return->order?->order_number }}</strong><span style="font-size:11px;color:#64748b">{{ $status }}</span></div>
                     <p style="font-size:11px;color:#94a3b8;line-height:2;margin:9px 0">{{ $return->reason }}</p>
-                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #f1f3f6;padding-top:12px"><span style="font-size:11px;color:#64748b">{{ $refund }}</span><strong style="font-size:12px">{{ number_format($return->refund_amount) }} تومان</strong></div>
+                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #f1f3f6;padding-top:12px"><span style="font-size:11px;color:#64748b">{{ $refund }}</span><strong style="font-size:12px">{{ App\Support\PersianFormat::number($return->refund_amount) }} تومان</strong></div>
                     @if($return->admin_note)<p style="font-size:11px;color:#64748b;margin:10px 0 0">یادداشت فروشگاه: {{ $return->admin_note }}</p>@endif
                 </article>
             @endforeach

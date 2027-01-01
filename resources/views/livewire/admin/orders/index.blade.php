@@ -4,10 +4,10 @@
     </style>
     <div class="orders-head"><div><h1>مدیریت سفارش‌ها</h1><p>پیگیری وضعیت سفارش، پرداخت مشتری و مراحل ارسال</p></div></div>
     <div class="order-stats">
-        <div class="order-stat"><span>کل سفارش‌ها</span><strong>{{ number_format($counts['all']) }}</strong></div>
-        <div class="order-stat"><span>در انتظار پرداخت</span><strong>{{ number_format($counts['pending']) }}</strong></div>
-        <div class="order-stat"><span>پرداخت‌شده</span><strong>{{ number_format($counts['paid']) }}</strong></div>
-        <div class="order-stat"><span>در حال پردازش / ارسال</span><strong>{{ number_format($counts['shipping']) }}</strong></div>
+        <div class="order-stat"><span>کل سفارش‌ها</span><strong>{{ App\Support\PersianFormat::number($counts['all']) }}</strong></div>
+        <div class="order-stat"><span>در انتظار پرداخت</span><strong>{{ App\Support\PersianFormat::number($counts['pending']) }}</strong></div>
+        <div class="order-stat"><span>پرداخت‌شده</span><strong>{{ App\Support\PersianFormat::number($counts['paid']) }}</strong></div>
+        <div class="order-stat"><span>در حال پردازش / ارسال</span><strong>{{ App\Support\PersianFormat::number($counts['shipping']) }}</strong></div>
     </div>
     <div class="order-tools">
         <input class="order-control" type="search" wire:model.live.debounce.350ms="search" placeholder="شماره سفارش، نام یا موبایل مشتری...">
@@ -41,9 +41,9 @@
                         <tr wire:key="order-{{ $order->id }}">
                             <td><span class="order-no">{{ $order->order_number }}</span></td>
                             <td><strong>{{ $order->recipient_name }}</strong><div class="muted" dir="ltr">{{ $order->recipient_phone }}</div></td>
-                            <td>{{ $order->created_at?->format('Y/m/d H:i') }}</td>
-                            <td>{{ number_format($order->items_count) }}</td>
-                            <td>{{ number_format($order->total) }} تومان</td>
+                            <td>{{ App\Support\PersianFormat::date($order->created_at) }}</td>
+                            <td>{{ App\Support\PersianFormat::number($order->items_count) }}</td>
+                            <td>{{ App\Support\PersianFormat::number($order->total) }} تومان</td>
                             <td><span class="status-chip {{ in_array($order->status,['paid','delivered'],true)?'green':(in_array($order->status,['cancelled'],true)?'red':'orange') }}">{{ ['pending_payment'=>'در انتظار پرداخت','paid'=>'پرداخت‌شده','processing'=>'در حال پردازش','shipped'=>'ارسال‌شده','delivered'=>'تحویل‌شده','cancelled'=>'لغوشده','refunded'=>'مستردشده'][$order->status] ?? $order->status }}</span></td>
                             <td><span class="status-chip {{ $order->payment_status==='paid'?'green':($order->payment_status==='failed'?'red':'orange') }}">{{ ['unpaid'=>'پرداخت‌نشده','pending'=>'در حال بررسی','paid'=>'موفق','failed'=>'ناموفق','refunded'=>'مستردشده'][$order->payment_status] ?? $order->payment_status }}</span></td>
                             <td><a class="order-link" href="{{ route('admin.orders.show',$order) }}">مشاهده سفارش</a></td>
