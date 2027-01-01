@@ -20,7 +20,7 @@ Each order receives a configurable reservation deadline. Set CHECKOUT_RESERVATIO
 
 Starting a new payment attempt after the reservation deadline is rejected. Customers may still cancel an unpaid order before expiry; cancellation releases its remaining reservations and is blocked while a bank payment attempt is active.
 
-Shipping fee is currently zero until a server-side shipping tariff is configured. Currency is IRT; monetary values are integer Toman amounts.
+Shipping fee is calculated by the server from SHIPPING_FEE_TOMAN (config key checkout.shipping_fee); it defaults to zero until the store's tariff is set. The client cannot choose or override the fee. Currency is IRT; monetary values are integer Toman amounts.
 
 ## Inventory lifecycle
 

@@ -10,8 +10,8 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = trim((string) env('ADMIN_EMAIL', ''));
-        $password = (string) env('ADMIN_PASSWORD', '');
+        $email = trim((string) config('admin.initial_user.email', ''));
+        $password = (string) config('admin.initial_user.password', '');
 
         // بدون مشخصات امن، حساب مدیریتی ساخته نمی‌شود.
         if ($email === '' || $password === '') {
@@ -20,7 +20,7 @@ class AdminUserSeeder extends Seeder
 
         $user = User::query()->firstOrNew(['email' => $email]);
         if (! $user->exists) {
-            $user->name = trim((string) env('ADMIN_NAME', 'مدیر فروشگاه'));
+            $user->name = trim((string) config('admin.initial_user.name', 'مدیر فروشگاه'));
             $user->password = Hash::make($password);
         }
 

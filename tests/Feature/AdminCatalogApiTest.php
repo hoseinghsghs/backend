@@ -111,10 +111,11 @@ class AdminCatalogApiTest extends TestCase
             'quarantined_quantity' => 3,
         ]);
 
+        // این کاهش از رزرو به‌تنهایی عبور می‌کند، اما به موجودی قرنطینه دست می‌زند.
         $this->actingAs($admin, 'sanctum')
             ->postJson("/api/admin/variants/{$variant->id}/inventory-adjustments", [
                 'direction' => 'decrease',
-                'quantity' => 7,
+                'quantity' => 4,
             ])
             ->assertUnprocessable();
 

@@ -100,6 +100,14 @@ class AdminMediaInventoryLivewireTest extends TestCase
 
         $this->assertDatabaseHas('inventory', ['id' => $inventory->id, 'quantity' => 14, 'reserved_quantity' => 3, 'quarantined_quantity' => 2]);
 
+        // کاهش تا ۴ واحد فقط به دلیل موجودی قرنطینه باید رد شود.
+        Livewire::actingAs($admin)->test(InventoryIndex::class)
+            ->call('openAdjustment', $inventory->id)
+            ->set('direction', 'decrease')
+            ->set('quantity', '10')
+            ->call('adjust')
+            ->assertHasErrors('quantity');
+
         Livewire::actingAs($admin)->test(InventoryIndex::class)
             ->call('openQuarantineRelease', $inventory->id)
             ->set('quantity', '1')
