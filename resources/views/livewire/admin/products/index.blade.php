@@ -42,8 +42,8 @@
                                 </div>
                             </td>
                             <td>{{ $product->category?->name ?? '—' }}<div class="subtle">{{ $product->brand?->name ?? 'بدون برند' }}</div></td>
-                            <td>{{ number_format($product->variants_count) }}</td>
-                            <td>{{ number_format((int) $product->min_price) }} تومان</td>
+                            <td>{{ App\Support\PersianFormat::number($product->variants_count) }}</td>
+                            <td>{{ App\Support\PersianFormat::number((int) $product->min_price) }} تومان</td>
                             <td><span class="pill {{ $product->is_active ? '' : 'off' }}">{{ $product->is_active ? 'فعال' : 'غیرفعال' }}</span></td>
                             <td><div class="actions">
                                 <a class="secondary-btn" href="{{ route('admin.products.edit', $product) }}">ویرایش</a>

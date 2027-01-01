@@ -6,9 +6,9 @@
     @if(session()->has('return_success'))<div class="return-alert">{{ session('return_success') }}</div>@endif
     <div class="return-grid">
         <section class="return-card"><h2>اطلاعات درخواست</h2>
-            <table class="return-table"><tr><td>سفارش</td><td>{{ $return->order?->order_number }}</td></tr><tr><td>مشتری</td><td>{{ $return->user?->name }}</td></tr><tr><td>علت</td><td>{{ $return->reason }}</td></tr><tr><td>وضعیت</td><td>{{ $return->status }}</td></tr><tr><td>بازپرداخت</td><td>{{ $return->refund_status }}</td></tr><tr><td>مبلغ</td><td>{{ number_format($return->refund_amount) }} تومان</td></tr><tr><td>یادداشت مدیر</td><td>{{ $return->admin_note ?: '—' }}</td></tr></table>
+            <table class="return-table"><tr><td>سفارش</td><td>{{ $return->order?->order_number }}</td></tr><tr><td>مشتری</td><td>{{ $return->user?->name }}</td></tr><tr><td>علت</td><td>{{ $return->reason }}</td></tr><tr><td>وضعیت</td><td>{{ $return->status }}</td></tr><tr><td>بازپرداخت</td><td>{{ $return->refund_status }}</td></tr><tr><td>مبلغ</td><td>{{ App\Support\PersianFormat::number($return->refund_amount) }} تومان</td></tr><tr><td>یادداشت مدیر</td><td>{{ $return->admin_note ?: '—' }}</td></tr></table>
         </section>
-        <section class="return-card"><h2>اقلام مرجوعی</h2><table class="return-table"><thead><tr><td>محصول</td><td>تعداد</td><td>مبلغ</td></tr></thead><tbody>@foreach($return->items as $item)<tr><td>{{ $item->orderItem?->product_name }} / {{ $item->orderItem?->sku }}</td><td>{{ $item->quantity }}</td><td>{{ number_format($item->refund_amount) }} تومان</td></tr>@endforeach</tbody></table></section>
+        <section class="return-card"><h2>اقلام مرجوعی</h2><table class="return-table"><thead><tr><td>محصول</td><td>تعداد</td><td>مبلغ</td></tr></thead><tbody>@foreach($return->items as $item)<tr><td>{{ $item->orderItem?->product_name }} / {{ $item->orderItem?->sku }}</td><td>{{ $item->quantity }}</td><td>{{ App\Support\PersianFormat::number($item->refund_amount) }} تومان</td></tr>@endforeach</tbody></table></section>
     </div>
     <section class="return-card"><h2>یادداشت مدیریت</h2><textarea class="return-note" wire:model="note" placeholder="توضیحات داخلی..."></textarea>@error('note')<div class="return-error">{{ $message }}</div>@enderror
         <div class="return-actions">

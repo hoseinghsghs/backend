@@ -57,7 +57,7 @@
                                 @if(empty($variant['id']))
                                     <div class="form-group"><label class="form-label">موجودی اولیه</label><input class="form-control" inputmode="numeric" wire:model="variants.{{ $index }}.initial_stock">@error("variants.$index.initial_stock")<div class="form-error">{{ $message }}</div>@enderror</div>
                                 @else
-                                    <div class="form-group"><label class="form-label">موجودی فعلی انبار اصلی</label><input class="form-control" value="{{ number_format($variant['current_stock'] ?? 0) }}" disabled><div class="hint">برای تغییر موجودی از بخش انبار استفاده می‌شود.</div></div>
+                                    <div class="form-group"><label class="form-label">موجودی فعلی انبار اصلی</label><input class="form-control" value="{{ App\Support\PersianFormat::number($variant['current_stock'] ?? 0) }}" disabled><div class="hint">برای تغییر موجودی از بخش انبار استفاده می‌شود.</div></div>
                                 @endif
                                 @if($attributesList->isNotEmpty())
                                     @foreach($attributesList as $attribute)

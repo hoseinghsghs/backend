@@ -16,7 +16,7 @@
             @if($product->activeVariants->count()>1)
                 <label style="display:block;font-size:12px;font-weight:700;margin-bottom:9px">انتخاب مدل محصول</label>
                 <select class="store-input" wire:model.live="selectedVariantId">
-                    @foreach($product->activeVariants as $variant)<option value="{{ $variant->id }}">{{ $variant->name ?: 'مدل '.$variant->id }} — {{ number_format($variant->price) }} تومان</option>@endforeach
+                    @foreach($product->activeVariants as $variant)<option value="{{ $variant->id }}">{{ $variant->name ?: 'مدل '.$variant->id }} — {{ App\Support\PersianFormat::number($variant->price) }} تومان</option>@endforeach
                 </select>
             @elseif($selectedVariant)
                 <div style="font-size:12px;color:#64748b;margin:14px 0">مدل محصول: <strong style="color:#334155">{{ $selectedVariant->name ?: 'مدل پیش‌فرض' }}</strong></div>
@@ -29,9 +29,9 @@
                         @endforeach
                     </div>
                 @endif
-                <div style="display:flex;align-items:baseline;gap:9px;margin:20px 0"><strong style="font-size:25px">{{ number_format($selectedVariant->price) }}</strong><span style="font-size:12px;color:#94a3b8">تومان</span>@if($selectedVariant->compare_at_price && $selectedVariant->compare_at_price>$selectedVariant->price)<del style="font-size:12px;color:#94a3b8">{{ number_format($selectedVariant->compare_at_price) }}</del>@endif</div>
+                <div style="display:flex;align-items:baseline;gap:9px;margin:20px 0"><strong style="font-size:25px">{{ App\Support\PersianFormat::number($selectedVariant->price) }}</strong><span style="font-size:12px;color:#94a3b8">تومان</span>@if($selectedVariant->compare_at_price && $selectedVariant->compare_at_price>$selectedVariant->price)<del style="font-size:12px;color:#94a3b8">{{ App\Support\PersianFormat::number($selectedVariant->compare_at_price) }}</del>@endif</div>
                 @php($available = (int)$selectedVariant->inventories->sum(fn($inventory)=>$inventory->quantity-$inventory->reserved_quantity-($inventory->quarantined_quantity ?? 0)))
-                <div style="font-size:11px;color:{{ $available>0?'#059669':'#e11d48' }};margin-bottom:17px">{{ $available>0?'موجود در انبار':'ناموجود' }} @if($available>0) · {{ number_format($available) }} عدد قابل خرید @endif</div>
+                <div style="font-size:11px;color:{{ $available>0?'#059669':'#e11d48' }};margin-bottom:17px">{{ $available>0?'موجود در انبار':'ناموجود' }} @if($available>0) · {{ App\Support\PersianFormat::number($available) }} عدد قابل خرید @endif</div>
                 <div style="display:flex;gap:10px;align-items:center">
                     <input class="store-input" style="width:95px;text-align:center" type="number" min="1" max="{{ max(1,$available) }}" wire:model="quantity">
                     <button class="store-button" type="button" wire:click="addToCart" @disabled($available<1)>افزودن به سبد خرید</button>

@@ -1,6 +1,6 @@
 <div class="store-container" style="padding-top:32px">
     <div class="breadcrumbs"><a href="{{ route('store.home') }}">خانه</a><span>›</span>فروشگاه</div>
-    <div class="section-heading"><div><h2>فروشگاه محصولات</h2><p>محصول مورد نظرت را جست‌وجو و انتخاب کن.</p></div><span style="font-size:11px;color:#94a3b8">{{ number_format($products->total()) }} محصول</span></div>
+    <div class="section-heading"><div><h2>فروشگاه محصولات</h2><p>محصول مورد نظرت را جست‌وجو و انتخاب کن.</p></div><span style="font-size:11px;color:#94a3b8">{{ App\Support\PersianFormat::number($products->total()) }} محصول</span></div>
     <div style="display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start">
         <aside style="border:1px solid #edf0f4;border-radius:16px;padding:17px;position:sticky;top:105px">
             <label style="display:block;font-size:12px;font-weight:700;margin-bottom:10px">جست‌وجوی محصول</label>
@@ -17,7 +17,7 @@
                         @php($image = $product->images->first())
                         <a class="product-card" wire:key="store-product-{{ $product->id }}" href="{{ route('store.product.show',$product->slug) }}">
                             <div class="product-image">@if($image)<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="{{ $image->alt_text ?: $product->name }}" loading="lazy">@else<span class="product-placeholder">◇</span>@endif</div>
-                            <div class="product-info"><div class="product-category">{{ $product->category?->name ?? 'محصول فروشگاه' }}</div><div class="product-name">{{ $product->name }}</div><div class="product-price">{{ number_format((int)$product->min_price) }} <small>تومان</small></div></div>
+                            <div class="product-info"><div class="product-category">{{ $product->category?->name ?? 'محصول فروشگاه' }}</div><div class="product-name">{{ $product->name }}</div><div class="product-price">{{ App\Support\PersianFormat::number((int)$product->min_price) }} <small>تومان</small></div></div>
                         </a>
                     @endforeach
                 </div>
