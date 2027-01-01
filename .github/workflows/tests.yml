@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [master, feature/catalog-eloquent-models, feature/admin-livewire-foundation, feature/admin-livewire-products, feature/admin-media-inventory, feature/customer-addresses-api, feature/order-foundation]
   push:
-    branches: [master]
+    branches: [master, feature/customer-addresses-api]
 
 jobs:
   tests:
