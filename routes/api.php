@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\CatalogTaxonomyController;
 use App\Http\Controllers\Api\CustomerAccountController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\PaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -31,11 +32,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/addresses/{id}', [CustomerAccountController::class, 'destroyAddress']);
     Route::patch('/addresses/{id}/default', [CustomerAccountController::class, 'setDefaultAddress']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
+    Route::post('/orders/{orderId}/payment', [PaymentController::class, 'initiate']);
+    Route::get('/orders/{orderId}/payment-status', [PaymentController::class, 'status']);
     Route::get('/orders', [CustomerAccountController::class, 'orders']);
     Route::get('/orders/{id}', [CustomerAccountController::class, 'showOrder']);
     Route::post('/orders/{id}/cancel', [CustomerAccountController::class, 'cancelOrder']);
 });
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/payments/mellat/callback', [PaymentController::class, 'callback'])->name('payments.mellat.callback');
 
 Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::post('/products', [ProductController::class, 'store']);
