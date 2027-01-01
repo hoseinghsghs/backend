@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\StorefrontPaymentController;
 use App\Livewire\Admin\Auth\Login;
+use App\Livewire\Admin\Catalog\Attributes as AdminAttributes;
+use App\Livewire\Admin\Catalog\Taxonomy as AdminTaxonomy;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\Inventory\Index as InventoryIndex;
 use App\Livewire\Admin\Orders\Index as OrdersIndex;
